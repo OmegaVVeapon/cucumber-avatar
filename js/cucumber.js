@@ -121,7 +121,9 @@ cuke.frustumCulled=false;
 var head=new THREE.Group();head.add(cuke);scene.add(head);
 
 /* top half follows the head instantly; bottom half lags and springs after it */
+var lag={y:0,p:0,r:0};
 function deform(dyw,dpt,drl){
+ lag.y=dyw;lag.p=dpt;lag.r=drl;
  var P=geo.attributes.position,Nn=geo.attributes.normal,pa=P.array,na=Nn.array,PY=.3;
  for(var i=0;i<pa.length;i+=3){
   var y0=basePos[i+1],u=Math.min(Math.max((y0+1.2)/1.3,0),1),a=1-u*u*(3-2*u);
@@ -135,6 +137,14 @@ function deform(dyw,dpt,drl){
   pa[i]=x;pa[i+1]=y+PY;pa[i+2]=z;na[i]=nx;na[i+1]=ny;na[i+2]=nz;
  }
  P.needsUpdate=true;Nn.needsUpdate=true;
+}
+/* moves one point the way deform() last moved the skin, so things can ride on the swinging bottom half */
+function lagPoint(p){
+ var PY=.3,u=Math.min(Math.max((p.y+1.2)/1.3,0),1),a=1-u*u*(3-2*u),x=p.x,y=p.y-PY,z=p.z,t,c,s;
+ c=Math.cos(lag.y*a);s=Math.sin(lag.y*a);t=x*c+z*s;z=-x*s+z*c;x=t;
+ c=Math.cos(lag.r*a);s=Math.sin(lag.r*a);t=x*c-y*s;y=x*s+y*c;x=t;
+ c=Math.cos(lag.p*a);s=Math.sin(lag.p*a);t=y*c-z*s;z=y*s+z*c;y=t;
+ return p.set(x,y+PY,z);
 }
 var S={yaw:{x:0,v:0},pitch:{x:0,v:0},roll:{x:0,v:0}};
 function sp(s,target,dt,k,d){s.v+=(target-s.x)*k*dt;s.v*=Math.exp(-d*dt);s.x+=s.v*dt;return s.x}
