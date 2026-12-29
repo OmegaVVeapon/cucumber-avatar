@@ -10,6 +10,8 @@ var inputs=[].slice.call(document.querySelectorAll('[data-s]')),sv={};
 try{sv=JSON.parse(localStorage.getItem('cukeSet')||'{}')}catch(e){}
 inputs.forEach(function(e){if(e.id in sv){if(e.type==='checkbox')e.checked=sv[e.id];else e.value=sv[e.id]}});
 if(inOBS&&!('bg' in sv))$('bg').value='transparent';
+/* index.html?variant=pickle (or cucumber) picks the variant from the address */
+var qv=/[?&]variant=(cucumber|pickle)\b/.exec(location.search);if(qv)$('variant').value=qv[1];
 function v(id){var e=$(id);return e.type==='checkbox'?e.checked:(e.tagName==='SELECT'?e.value:+e.value)}
 function save(){try{var o={};inputs.forEach(function(e){o[e.id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('cukeSet',JSON.stringify(o))}catch(e){}}
 function applyBg(){var b=v('bg');document.body.classList.toggle('checker',b==='transparent'&&!inOBS);
@@ -18,6 +20,8 @@ inputs.forEach(function(e){e.addEventListener('input',function(){save();applyBg(
 var panel=$('panel');panel.hidden=inOBS;
 function tog(){panel.hidden=!panel.hidden}
 $('gear').onclick=tog;
-addEventListener('keydown',function(e){if(e.key==='h'||e.key==='H')tog()});
+addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='h'||e.key==='H')tog();
+ if(e.key==='p'||e.key==='P'){$('variant').value=v('variant')==='pickle'?'cucumber':'pickle';save()}});
 function setStatus(s){$('status').textContent=s}
 

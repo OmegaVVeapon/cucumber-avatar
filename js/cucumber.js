@@ -31,34 +31,41 @@ var rim=new THREE.DirectionalLight(0x9fd0ff,.45);rim.position.set(-4,1,-3);scene
 var seed=20240607;
 function rnd(a,b){seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;
  return a+((t^t>>>14)>>>0)/4294967296*(b-a)}
+/* Skin colours for the two variants: base gradient from tip to base, mottling, streaks, pores. */
+var SKIN={
+ cucumber:{base:['#456a22','#234d17','#1a4011','#12320c'],light:'104,150,56,',dark:'12,42,12,',
+  streak:['206,214,132,','170,196,104,','140,180,90,'],streakA:[.1,.26],pore:'186,206,130,'},
+ pickle:{base:['#66682a','#4a521b','#3f4815','#2f380e'],light:'128,134,56,',dark:'34,40,8,',
+  streak:['214,206,128,','186,184,98,','150,156,80,'],streakA:[.06,.16],pore:'206,202,128,'}
+};
 /* Skin textures. Left to right wraps around the cucumber, top is the pale tip. */
-function colorTex(){
+function colorTex(P){
  var W=1024,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),i,x,y,a,gr;
  var wrap=function(fn){[-W,0,W].forEach(fn)};
  gr=g.createLinearGradient(0,0,0,H);
- gr.addColorStop(0,'#456a22');gr.addColorStop(.1,'#234d17');gr.addColorStop(.45,'#1a4011');gr.addColorStop(1,'#12320c');
+ gr.addColorStop(0,P.base[0]);gr.addColorStop(.1,P.base[1]);gr.addColorStop(.45,P.base[2]);gr.addColorStop(1,P.base[3]);
  g.fillStyle=gr;g.fillRect(0,0,W,H);
  /* soft mottling, stretched along the length */
  for(i=0;i<320;i++){
   x=rnd(0,W);y=rnd(0,H);var r=rnd(24,90),st=rnd(2,6),lt=rnd(0,1)<.5;a=rnd(.04,.11);
   wrap(function(o){g.save();g.translate(x+o,y);g.scale(1,st);
    gr=g.createRadialGradient(0,0,0,0,0,r);
-   gr.addColorStop(0,(lt?'rgba(104,150,56,':'rgba(12,42,12,')+a+')');gr.addColorStop(1,lt?'rgba(104,150,56,0)':'rgba(12,42,12,0)');
+   var mc='rgba('+(lt?P.light:P.dark);gr.addColorStop(0,mc+a+')');gr.addColorStop(1,mc+'0)');
    g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()});
  }
  /* pale streaks that run down from the tip and fade out */
  g.lineCap='round';
  for(i=0;i<95;i++){
-  x=rnd(0,W);var len=H*Math.pow(rnd(.2,1),3)*.85,w=rnd(2,6),wob=rnd(-10,10);a=rnd(.1,.26);
+  x=rnd(0,W);var len=H*Math.pow(rnd(.2,1),3)*.85,w=rnd(2,6),wob=rnd(-10,10);a=rnd(P.streakA[0],P.streakA[1]);
   gr=g.createLinearGradient(0,0,0,len);
-  gr.addColorStop(0,'rgba(206,214,132,'+a+')');gr.addColorStop(.35,'rgba(170,196,104,'+(a*.6)+')');gr.addColorStop(1,'rgba(140,180,90,0)');
+  gr.addColorStop(0,'rgba('+P.streak[0]+a+')');gr.addColorStop(.35,'rgba('+P.streak[1]+(a*.6)+')');gr.addColorStop(1,'rgba('+P.streak[2]+'0)');
   g.strokeStyle=gr;
   /* a wide faint pass under a narrow one gives a soft edge without a slow blur filter */
   [2.6,1.5,.7].forEach(function(k){g.lineWidth=w*k;
    wrap(function(o){g.beginPath();g.moveTo(x+o,0);g.bezierCurveTo(x+o+wob,len*.3,x+o-wob,len*.7,x+o+wob*.5,len);g.stroke()})});
  }
  /* tiny pale pores */
- for(i=0;i<1100;i++){g.fillStyle='rgba(186,206,130,'+rnd(.05,.13)+')';
+ for(i=0;i<1100;i++){g.fillStyle='rgba('+P.pore+rnd(.05,.13)+')';
   g.beginPath();g.arc(rnd(0,W),rnd(0,H),rnd(.7,1.7),0,7);g.fill()}
  /* yellowish tip with a small dry scar, darker base */
  gr=g.createLinearGradient(0,0,0,H);
@@ -78,6 +85,22 @@ function bumpTex(){
    g.fillStyle=gr;g.fillRect(x+o,0,w,H)})}
  var tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;return tx;
 }
+/* Pickle height map: the same kind of ridges plus soft, low lumps. */
+function pickleBumpTex(){
+ var W=1024,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),i,x,y,w,r,a,gr;
+ g.fillStyle='#606060';g.fillRect(0,0,W,H);
+ for(i=0;i<24;i++){x=rnd(0,W);w=rnd(60,180);a=rnd(.2,.5);var col='rgba('+(rnd(0,1)<.5?'255,255,255,':'0,0,0,');
+  [-W,0,W].forEach(function(o){gr=g.createLinearGradient(x+o,0,x+o+w,0);
+   gr.addColorStop(0,col+'0)');gr.addColorStop(.5,col+a+')');gr.addColorStop(1,col+'0)');
+   g.fillStyle=gr;g.fillRect(x+o,0,w,H)})}
+ for(i=0;i<150;i++){x=rnd(0,W);y=rnd(H*.05,H*.95);r=rnd(26,60);a=rnd(.3,.75);
+  [-W,0,W].forEach(function(o){g.save();g.translate(x+o,y);g.scale(1,1.6);
+   /* stops follow a bell curve, so each lump is a rounded mound and not a cone */
+   gr=g.createRadialGradient(0,0,0,0,0,r);
+   [[0,1],[.15,.95],[.3,.8],[.45,.6],[.6,.38],[.75,.18],[.88,.06],[1,0]].forEach(function(q){gr.addColorStop(q[0],'rgba(255,255,255,'+(a*q[1])+')')});
+   g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()})}
+ var tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;return tx;
+}
 
 var L=3.4,R=.62,N=80,pts=[];
 function radiusAt(y){var t=y/L+.5,s=Math.pow(Math.sin(Math.PI*t),.38);return R*s*(1+.07*(t-.5))*(1+.03*Math.sin(t*9+1))}
@@ -88,13 +111,19 @@ var pos=geo.attributes.position;
 for(var k=0;k<pos.count;k++)pos.setX(k,pos.getX(k)+bend(pos.getY(k)));
 geo.computeVertexNormals();
 var basePos=geo.attributes.position.array.slice(),baseNor=geo.attributes.normal.array.slice();
-var cuke=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:colorTex(),bumpMap:bumpTex(),bumpScale:.09,
- roughness:.5,clearcoat:.45,clearcoatRoughness:.3,envMapIntensity:.55}));
+var cukeMat=new THREE.MeshPhysicalMaterial({map:colorTex(SKIN.cucumber),bumpMap:bumpTex(),bumpScale:.09,
+ roughness:.5,clearcoat:.45,clearcoatRoughness:.3,envMapIntensity:.55});
+/* the pickle is the same shape with an olive, lumpy skin that looks wet */
+var pickleMat=new THREE.MeshPhysicalMaterial({map:colorTex(SKIN.pickle),bumpMap:pickleBumpTex(),bumpScale:.06,
+ roughness:.34,clearcoat:.85,clearcoatRoughness:.14,envMapIntensity:.65});
+var cuke=new THREE.Mesh(geo,cukeMat);
 cuke.frustumCulled=false;
 var head=new THREE.Group();head.add(cuke);scene.add(head);
 
 /* top half follows the head instantly; bottom half lags and springs after it */
+var lag={y:0,p:0,r:0};
 function deform(dyw,dpt,drl){
+ lag.y=dyw;lag.p=dpt;lag.r=drl;
  var P=geo.attributes.position,Nn=geo.attributes.normal,pa=P.array,na=Nn.array,PY=.3;
  for(var i=0;i<pa.length;i+=3){
   var y0=basePos[i+1],u=Math.min(Math.max((y0+1.2)/1.3,0),1),a=1-u*u*(3-2*u);
@@ -108,6 +137,14 @@ function deform(dyw,dpt,drl){
   pa[i]=x;pa[i+1]=y+PY;pa[i+2]=z;na[i]=nx;na[i+1]=ny;na[i+2]=nz;
  }
  P.needsUpdate=true;Nn.needsUpdate=true;
+}
+/* moves one point the way deform() last moved the skin, so things can ride on the swinging bottom half */
+function lagPoint(p){
+ var PY=.3,u=Math.min(Math.max((p.y+1.2)/1.3,0),1),a=1-u*u*(3-2*u),x=p.x,y=p.y-PY,z=p.z,t,c,s;
+ c=Math.cos(lag.y*a);s=Math.sin(lag.y*a);t=x*c+z*s;z=-x*s+z*c;x=t;
+ c=Math.cos(lag.r*a);s=Math.sin(lag.r*a);t=x*c-y*s;y=x*s+y*c;x=t;
+ c=Math.cos(lag.p*a);s=Math.sin(lag.p*a);t=y*c-z*s;z=y*s+z*c;y=t;
+ return p.set(x,y+PY,z);
 }
 var S={yaw:{x:0,v:0},pitch:{x:0,v:0},roll:{x:0,v:0}};
 function sp(s,target,dt,k,d){s.v+=(target-s.x)*k*dt;s.v*=Math.exp(-d*dt);s.x+=s.v*dt;return s.x}

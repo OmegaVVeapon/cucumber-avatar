@@ -6,6 +6,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - Your eyes and mouth are cropped live from the webcam using the face outline, so blinks, mouth shapes and expressions come through without any rigging.
 - It falls asleep (closed eyes, breathing, floating Zzz) when it can't see your face, and wakes up with a hop.
 - Optional voice reaction: the cucumber squashes and stretches when you talk.
+- A **pickle variant**: olive, lumpy and wet, and it drips vinegar when it moves. Press **P** to switch between cucumber and pickle.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -16,6 +17,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 2. Open `index.html` in Chrome. Allow the camera when asked. An internet connection is needed the first time to load the 3D library and the face tracker.
 3. Look straight at the camera and click **Recenter** in the settings panel.
 4. Press **H** to show or hide the settings panel.
+5. Press **P** to switch between the cucumber and the pickle. The choice is remembered. Like **H**, the key only works while the cucumber window is the active window.
 
 ### Launch it as a bare window (recommended for OBS)
 
@@ -49,13 +51,16 @@ OBS's built-in Browser Source does **not** reliably allow camera access, so capt
 
 Open `index.html?preview` to see the cucumber on its own, gently swaying, with no camera, microphone or face tracker. It is useful for working on the look, or on a machine without a webcam. Press **H** for the settings panel.
 
+Add `variant=pickle` or `variant=cucumber` to the address to start as that variant, for example `index.html?preview&variant=pickle`.
+
 ## Settings panel
 
 | Section | What it does |
 | --- | --- |
 | **Movement** | Head strength, smoothing, how bouncy the bottom half is, and cucumber size. |
 | **Eyes and mouth** | Patch size, edge softness, brightness, mouth color, how much margin to keep around the eye and lip outlines, eye zoom, and where the eyes and mouth sit on the cucumber. |
-| **Reactions** | Voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
+| **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
+| **Avatar** | Cucumber or pickle (same as pressing **P**). |
 | **Setup** | Mirror mode, reverse turn/nod/tilt, background color, and **Recenter**. |
 
 Slider values are saved in the browser's local storage for that window or profile.
@@ -78,6 +83,7 @@ css/style.css       Styling
 js/settings.js      Saved settings, panel toggle, background
 js/cucumber.js      Three.js scene, procedural skin and shape, springy bottom half
 js/patches.js       Eye and mouth patches, sleeping face, Zzz
+js/drips.js         Vinegar drips for the pickle
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
 js/main.js          Render loop and startup

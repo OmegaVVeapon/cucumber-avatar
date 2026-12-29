@@ -29,6 +29,8 @@ function loop(){
  py+=vs*.05;
  head.rotation.set(pitch,yaw,roll,'YXZ');head.position.set(px,py,0);
  head.scale.set(1-vs*.05+br*.5,1+vs*.1+br,1-vs*.05+br*.5);
+ var pickle=v('variant')==='pickle';cuke.material=pickle?pickleMat:cukeMat;
+ drips(dt,pickle?v('drip'):0);
  if(asleep)drawSleep(t);
  zzz(t,sa);
  camera.position.z=v('size');
