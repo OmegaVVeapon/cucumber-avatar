@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cucumber avatar</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<video id="cam" autoplay muted playsinline></video>
+<button id="gear" title="Settings (or press H)">⚙</button>
+<div id="panel">
+<p id="status">Starting…</p>
+<label>Camera <select id="camsel"></select></label>
+<h4>Movement</h4>
+<label>Head strength <input data-s type="range" id="gain" min=".5" max="2.5" step=".05" value="1.3"></label>
+<label>Smoothing <input data-s type="range" id="smooth" min="0" max=".9" step=".01" value=".45"></label>
+<label>Bottom bounce <input data-s type="range" id="bounce" min="0" max="1" step=".01" value=".7"></label>
+<label>Cucumber size <input data-s type="range" id="size" min="5" max="12" step=".1" value="7.5"></label>
+<h4>Eyes and mouth</h4>
+<label>Eye size <input data-s type="range" id="eyeS" min=".6" max="1.6" step=".01" value="1"></label>
+<label>Mouth size <input data-s type="range" id="mouthS" min=".6" max="1.6" step=".01" value="1"></label>
+<label>Eye outline margin <input data-s type="range" id="eyeArea" min=".3" max="1" step=".01" value="1"></label>
+<label>Eye zoom <input data-s type="range" id="eyeZoom" min=".8" max="2" step=".01" value="1"></label>
+<label>Shift eye crop up/down <input data-s type="range" id="eyeShift" min="-.15" max=".15" step=".005" value="0"></label>
+<label>Mouth outline margin <input data-s type="range" id="mouthArea" min=".3" max="1" step=".01" value="1"></label>
+<label>Eye spacing <input data-s type="range" id="eyeX" min=".08" max=".34" step=".005" value=".2"></label>
+<label>Eye height <input data-s type="range" id="eyeY" min=".2" max="1" step=".005" value=".55"></label>
+<label>Mouth height <input data-s type="range" id="mouthY" min="-.4" max=".5" step=".005" value=".06"></label>
+<label>Edge softness <input data-s type="range" id="soft" min=".05" max=".9" step=".01" value=".35"></label>
+<label>Eye brightness <input data-s type="range" id="eyeB" min=".6" max="1.8" step=".01" value="1"></label>
+<label>Mouth brightness <input data-s type="range" id="mouthB" min=".6" max="1.8" step=".01" value="1"></label>
+<label>Mouth color saturation <input data-s type="range" id="mouthSat" min="0" max="1.5" step=".01" value="1"></label>
+<h4>Reactions</h4>
+<label>Voice reaction <input data-s type="checkbox" id="voice"></label>
+<label>Microphone <select id="micsel"></select></label>
+<div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px"><div id="meter" style="height:6px;border-radius:3px;background:var(--accent);width:0"></div></div>
+<label>Voice strength <input data-s type="range" id="voiceAmt" min="0" max="2" step=".05" value="1"></label>
+<label>Mic sensitivity <input data-s type="range" id="micGain" min=".3" max="4" step=".05" value="1"></label>
+<label>Sleep when face is lost <input data-s type="checkbox" id="sleepOn" checked></label>
+<label>Fall asleep after (sec) <input data-s type="range" id="sleepAfter" min="1" max="10" step=".5" value="2"></label>
+<label>Test it <button id="sleepTest">Preview sleep</button></label>
+<h4>Setup</h4>
+<label>Mirror like a mirror <input data-s type="checkbox" id="mirror" checked></label>
+<label>Reverse turn <input data-s type="checkbox" id="invY"></label>
+<label>Reverse nod <input data-s type="checkbox" id="invP"></label>
+<label>Reverse tilt <input data-s type="checkbox" id="invR"></label>
+<label>Background <select data-s id="bg"><option value="dark">Dark</option><option value="magenta">Magenta screen (best for keying)</option><option value="green">Green screen</option><option value="transparent">Transparent</option></select></label>
+<label>Look straight ahead, then <button id="recenter">Recenter</button></label>
+<p class="hint">Press H to show or hide this panel. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/cucumber.js"></script>
+<script src="js/patches.js"></script>
+<script src="js/tracking.js"></script>
+<script src="js/reactions.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

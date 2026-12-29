@@ -1,1 +1,99 @@
-# cucumber-avatar
+# Cucumber Avatar
+
+A 3D cucumber streaming avatar that follows your head, with **your real eyes and mouth** cut out of your webcam and placed on its face. Made for OBS.
+
+- Your head turn, nod and tilt move the cucumber. The top half follows instantly and the bottom half lags behind and springs after it.
+- Your eyes and mouth are cropped live from the webcam using the face outline, so blinks, mouth shapes and expressions come through without any rigging.
+- It falls asleep (closed eyes, breathing, floating Zzz) when it can't see your face, and wakes up with a hop.
+- Optional voice reaction: the cucumber squashes and stretches when you talk.
+- Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
+
+> **Status:** early prototype, built and tweaked by hand. Expect rough edges.
+
+## Quick start (Windows + Chrome)
+
+1. Download or clone this folder somewhere permanent, for example `C:\Cucumber\cucumber-avatar\`.
+2. Open `index.html` in Chrome. Allow the camera when asked. An internet connection is needed the first time to load the 3D library and the face tracker.
+3. Look straight at the camera and click **Recenter** in the settings panel.
+4. Press **H** to show or hide the settings panel.
+
+### Launch it as a bare window (recommended for OBS)
+
+Make a desktop shortcut with this target. Change the paths to match your setup:
+
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --app=file:///C:/Cucumber/cucumber-avatar/index.html --user-data-dir=C:\Cucumber\profile --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+```
+
+- `--app=` opens the page in a window with no tabs or address bar.
+- `--user-data-dir` starts a separate Chrome profile so the other flags actually apply, even if Chrome is already open. It also keeps this window's camera permission and slider settings separate.
+- The other flags stop Chrome from pausing the window when other windows cover it, which would freeze the capture in OBS.
+
+## Using it in OBS
+
+OBS's built-in Browser Source does **not** reliably allow camera access, so capture the Chrome window instead:
+
+1. In the settings panel, set **Background** to **Magenta screen**. (Green would cut into the cucumber.)
+2. In OBS, add a **Window Capture** source and pick the cucumber window.
+3. Set **Capture Method** to *Windows 10 (1903 and up)* and turn off **Capture Cursor**.
+4. Add a **Chroma Key** filter to the source, set **Key Color Type** to *Magenta*, and raise *Similarity* and *Smoothness* until the edges are clean.
+5. Press **H** to hide the settings panel, and don't minimize the window (OBS can't capture a minimized window).
+
+## Settings panel
+
+| Section | What it does |
+| --- | --- |
+| **Movement** | Head strength, smoothing, how bouncy the bottom half is, and cucumber size. |
+| **Eyes and mouth** | Patch size, edge softness, brightness, mouth color, how much margin to keep around the eye and lip outlines, eye zoom, and where the eyes and mouth sit on the cucumber. |
+| **Reactions** | Voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
+| **Setup** | Mirror mode, reverse turn/nod/tilt, background color, and **Recenter**. |
+
+Slider values are saved in the browser's local storage for that window or profile.
+
+## Troubleshooting
+
+- **"Permission denied" or no camera.** Allow the camera for the page. Check Windows *Settings > Privacy & security > Camera*. Close any other app or OBS source that is using the webcam.
+- **"Tracker failed to load".** The face tracker and 3D library load from the internet. Check your connection.
+- **Moves the wrong way.** Use the **Reverse turn / nod / tilt** checkboxes. The **Mirror** checkbox makes it behave like a mirror.
+- **OBS capture freezes when the window is covered.** Use the shortcut with the flags above.
+- **Voice reaction does nothing.** Click once inside the cucumber window (Chrome can keep audio paused until you interact), or add `--autoplay-policy=no-user-gesture-required` to the shortcut.
+- **Glasses frames show in the cutout.** Lower the eye outline margin, raise eye zoom, or use *Shift eye crop up/down*. Lighting from above and to the side also reduces glare.
+
+## Project layout
+
+```
+index.html          Page markup and the settings panel
+css/style.css       Styling
+js/settings.js      Saved settings, panel toggle, background
+js/cucumber.js      Three.js scene, procedural skin and shape, springy bottom half
+js/patches.js       Eye and mouth patches, sleeping face, Zzz
+js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
+js/reactions.js     Microphone voice reaction, sleep preview
+js/main.js          Render loop and startup
+```
+
+The scripts are plain classic scripts that share one global scope, so **the load order in `index.html` matters**. They are not ES modules because modules don't load from `file://`, which is how this is normally run.
+
+## How it works
+
+- **Cucumber.** There is no model file. The body is a lathe (a profile curve spun around an axis) with a slight bend, using a colour map and bump map drawn on canvases at load time. The bottom half is deformed every frame, with the amount of lag depending on each vertex's height.
+- **Face tracking.** [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) gives face landmarks and a head transformation matrix, which drives the cucumber's rotation.
+- **Eyes and mouth.** Each frame, the webcam image is cropped around each eye and the mouth, rotated to cancel head tilt, and masked with the outline of the feature (blurred for soft edges). The result is drawn onto small curved planes on the cucumber's surface.
+
+## Ideas for contributors
+
+- Load a hand-made or downloaded `.glb` cucumber model instead of the procedural one. The springy deformation only depends on height, but the eye and mouth placement would need adjusting.
+- Add eyebrows to the eye cutouts.
+- Cucumber look sliders: length, thickness, colour, shininess, curve.
+- Light and tint the face patches to match the cucumber's shading.
+- Saved presets.
+- Other accessories and reactions.
+
+## Credits
+
+- [three.js](https://threejs.org/) (MIT), loaded from cdnjs.
+- [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe) (Apache 2.0) and Google's hosted face landmarker model, loaded from jsDelivr and Google Cloud Storage.
+
+## License
+
+No license has been chosen yet. Until one is added, others can't legally reuse the code. Pick one when you create the repository on GitHub (MIT is a common permissive choice).
