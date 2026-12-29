@@ -45,6 +45,10 @@ OBS's built-in Browser Source does **not** reliably allow camera access, so capt
 4. Add a **Chroma Key** filter to the source, set **Key Color Type** to *Magenta*, and raise *Similarity* and *Smoothness* until the edges are clean.
 5. Press **H** to hide the settings panel, and don't minimize the window (OBS can't capture a minimized window).
 
+## Preview mode (no camera)
+
+Open `index.html?preview` to see the cucumber on its own, gently swaying, with no camera, microphone or face tracker. It is useful for working on the look, or on a machine without a webcam. Press **H** for the settings panel.
+
 ## Settings panel
 
 | Section | What it does |
@@ -83,7 +87,7 @@ The scripts are plain classic scripts that share one global scope, so **the load
 
 ## How it works
 
-- **Cucumber.** There is no model file. The body is a lathe (a profile curve spun around an axis) with a slight bend, using a colour map and bump map drawn on canvases at load time. The bottom half is deformed every frame, with the amount of lag depending on each vertex's height.
+- **Cucumber.** There is no model file. The body is a lathe (a profile curve spun around an axis) with a slight bend, using a colour map and a faint ridge height map drawn on canvases at load time. The skin is a waxy clearcoat material that reflects a small built-in studio scene. The bottom half is deformed every frame, with the amount of lag depending on each vertex's height.
 - **Face tracking.** [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) gives face landmarks and a head transformation matrix, which drives the cucumber's rotation.
 - **Eyes and mouth.** Each frame, the webcam image is cropped around each eye and the mouth, rotated to cancel head tilt, and masked with the outline of the feature (blurred for soft edges). The result is drawn onto small curved planes on the cucumber's surface.
 
