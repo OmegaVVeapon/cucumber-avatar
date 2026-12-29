@@ -19,10 +19,16 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 
 ### Launch it as a bare window (recommended for OBS)
 
-Make a desktop shortcut with this target. Change the paths to match your setup:
+Windows limits a shortcut's Target box to 260 characters, which is too short for all the flags, so use the included **`launch-cucumber.bat`** instead. Double-click it to start the cucumber. To get a desktop icon, right-click it and choose **Send to > Desktop (create shortcut)**.
+
+It finds Chrome in the usual install locations (if yours is somewhere else, open the file in Notepad and set the `CHROME` path at the top). Inside, it runs Chrome with these flags:
 
 ```
-"C:\Program Files\Google\Chrome\Application\chrome.exe" --app=file:///C:/Cucumber/cucumber-avatar/index.html --user-data-dir=C:\Cucumber\profile --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+--app=<path to index.html>
+--user-data-dir=%LOCALAPPDATA%\CucumberAvatar
+--disable-features=CalculateNativeWinOcclusion
+--disable-backgrounding-occluded-windows
+--disable-renderer-backgrounding
 ```
 
 - `--app=` opens the page in a window with no tabs or address bar.
@@ -62,6 +68,7 @@ Slider values are saved in the browser's local storage for that window or profil
 ## Project layout
 
 ```
+launch-cucumber.bat Windows launcher (bare Chrome window with the right flags)
 index.html          Page markup and the settings panel
 css/style.css       Styling
 js/settings.js      Saved settings, panel toggle, background
