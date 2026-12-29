@@ -9,43 +9,78 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.setClearColor(0x000000,0);
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(32,1,.1,50);camera.position.set(0,.2,7.5);
-scene.add(new THREE.HemisphereLight(0xdfeccf,0x1a2412,.55));
-var key=new THREE.DirectionalLight(0xfff4e0,1.1);key.position.set(2.5,3.5,4);scene.add(key);
-var rim=new THREE.DirectionalLight(0x9fd0ff,.5);rim.position.set(-4,1,-3);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xe6f0d8,0x1a2412,.4));
+var key=new THREE.DirectionalLight(0xfff4e0,.95);key.position.set(2.5,3.5,4);scene.add(key);
+var rim=new THREE.DirectionalLight(0x9fd0ff,.45);rim.position.set(-4,1,-3);scene.add(rim);
 
-function rnd(a,b){return a+Math.random()*(b-a)}
+/* soft studio surroundings, only seen as reflections in the waxy skin */
+(function(){
+ var s=new THREE.Scene(),box=new THREE.BoxGeometry(1,1,1);
+ function add(col,k,px,py,pz,sx,sy,sz,side){
+  var m=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k),side:side||THREE.FrontSide}));
+  m.position.set(px,py,pz);m.scale.set(sx,sy,sz);s.add(m)}
+ add(0x8a9484,.22,0,0,0,24,24,24,THREE.BackSide);
+ add(0xfff2dc,7,5,4,6,.3,7,3);
+ add(0xcfe2ff,2.2,-7,1,3,.3,6,4);
+ add(0xffffff,3,0,9,1,6,.3,4);
+ add(0x3a4a2c,.5,0,-9,0,14,.3,14);
+ var pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(s,.03).texture;pm.dispose();
+})();
+
+/* seeded random numbers, so the skin looks the same every time */
+var seed=20240607;
+function rnd(a,b){seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return a+((t^t>>>14)>>>0)/4294967296*(b-a)}
+/* Skin textures. Left to right wraps around the cucumber, top is the pale tip. */
 function colorTex(){
- var W=512,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
- g.fillStyle='#2f5a1c';g.fillRect(0,0,W,H);
- for(var i=0;i<140;i++){
-  var x=rnd(0,W),w=rnd(3,16),col=Math.random()<.5?'rgba(150,185,70,':'rgba(18,48,14,';
-  var gr=g.createLinearGradient(0,0,0,H),a=rnd(.1,.35);
-  gr.addColorStop(0,col+(a*.4)+')');gr.addColorStop(.5,col+a+')');gr.addColorStop(1,col+(a*.5)+')');
-  g.fillStyle=gr;[-W,0,W].forEach(function(o){g.fillRect(x+o,0,w,H)});
+ var W=1024,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),i,x,y,a,gr;
+ var wrap=function(fn){[-W,0,W].forEach(fn)};
+ gr=g.createLinearGradient(0,0,0,H);
+ gr.addColorStop(0,'#456a22');gr.addColorStop(.1,'#234d17');gr.addColorStop(.45,'#1a4011');gr.addColorStop(1,'#12320c');
+ g.fillStyle=gr;g.fillRect(0,0,W,H);
+ /* soft mottling, stretched along the length */
+ for(i=0;i<320;i++){
+  x=rnd(0,W);y=rnd(0,H);var r=rnd(24,90),st=rnd(2,6),lt=rnd(0,1)<.5;a=rnd(.04,.11);
+  wrap(function(o){g.save();g.translate(x+o,y);g.scale(1,st);
+   gr=g.createRadialGradient(0,0,0,0,0,r);
+   gr.addColorStop(0,(lt?'rgba(104,150,56,':'rgba(12,42,12,')+a+')');gr.addColorStop(1,lt?'rgba(104,150,56,0)':'rgba(12,42,12,0)');
+   g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()});
  }
- var t=g.createLinearGradient(0,0,0,H);
- t.addColorStop(0,'rgba(175,190,90,.55)');t.addColorStop(.14,'rgba(175,190,90,0)');
- t.addColorStop(.86,'rgba(10,30,8,0)');t.addColorStop(1,'rgba(10,30,8,.6)');
- g.fillStyle=t;g.fillRect(0,0,W,H);
- for(var j=0;j<2500;j++){g.fillStyle=Math.random()<.5?'rgba(190,210,110,.18)':'rgba(10,30,8,.2)';
-  g.beginPath();g.arc(rnd(0,W),rnd(0,H),rnd(.6,2),0,7);g.fill()}
- var tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;return tx;
+ /* pale streaks that run down from the tip and fade out */
+ g.lineCap='round';
+ for(i=0;i<95;i++){
+  x=rnd(0,W);var len=H*Math.pow(rnd(.2,1),3)*.85,w=rnd(2,6),wob=rnd(-10,10);a=rnd(.1,.26);
+  gr=g.createLinearGradient(0,0,0,len);
+  gr.addColorStop(0,'rgba(206,214,132,'+a+')');gr.addColorStop(.35,'rgba(170,196,104,'+(a*.6)+')');gr.addColorStop(1,'rgba(140,180,90,0)');
+  g.strokeStyle=gr;
+  /* a wide faint pass under a narrow one gives a soft edge without a slow blur filter */
+  [2.6,1.5,.7].forEach(function(k){g.lineWidth=w*k;
+   wrap(function(o){g.beginPath();g.moveTo(x+o,0);g.bezierCurveTo(x+o+wob,len*.3,x+o-wob,len*.7,x+o+wob*.5,len);g.stroke()})});
+ }
+ /* tiny pale pores */
+ for(i=0;i<1100;i++){g.fillStyle='rgba(186,206,130,'+rnd(.05,.13)+')';
+  g.beginPath();g.arc(rnd(0,W),rnd(0,H),rnd(.7,1.7),0,7);g.fill()}
+ /* yellowish tip with a small dry scar, darker base */
+ gr=g.createLinearGradient(0,0,0,H);
+ gr.addColorStop(0,'rgba(120,104,62,.9)');gr.addColorStop(.006,'rgba(150,150,80,.6)');gr.addColorStop(.03,'rgba(190,200,110,.35)');
+ gr.addColorStop(.14,'rgba(190,200,110,0)');gr.addColorStop(.8,'rgba(8,28,8,0)');gr.addColorStop(1,'rgba(8,28,8,.5)');
+ g.fillStyle=gr;g.fillRect(0,0,W,H);
+ var tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;return tx;
 }
+/* Height map: faint lengthwise ridges only. No warts. Strong contrast here and a small
+   bumpScale on the material, because faint 8-bit gradients show up as banding. */
 function bumpTex(){
- var W=512,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
- g.fillStyle='#707070';g.fillRect(0,0,W,H);
- for(var i=0;i<30;i++){g.fillStyle='rgba('+(Math.random()<.5?'255,255,255':'0,0,0')+',.06)';g.fillRect(rnd(0,W),0,rnd(4,14),H)}
- for(var j=0;j<900;j++){
-  var x=rnd(0,W),y=rnd(0,H),r=rnd(4,8),gr=g.createRadialGradient(x,y,0,x,y,r);
-  gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');
-  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
-  g.fillStyle='rgba(20,20,20,.9)';g.beginPath();g.arc(x,y-1,1.1,0,7);g.fill();
- }
- var tx=new THREE.CanvasTexture(c);tx.anisotropy=8;return tx;
+ var W=512,H=16,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),i,x,w,a;
+ g.fillStyle='#808080';g.fillRect(0,0,W,H);
+ for(i=0;i<30;i++){x=rnd(0,W);w=rnd(30,90);a=rnd(.3,.75);var col='rgba('+(rnd(0,1)<.5?'255,255,255,':'0,0,0,');
+  [-W,0,W].forEach(function(o){var gr=g.createLinearGradient(x+o,0,x+o+w,0);
+   gr.addColorStop(0,col+'0)');gr.addColorStop(.5,col+a+')');gr.addColorStop(1,col+'0)');
+   g.fillStyle=gr;g.fillRect(x+o,0,w,H)})}
+ var tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;return tx;
 }
 
 var L=3.4,R=.62,N=80,pts=[];
-function radiusAt(y){var t=y/L+.5,s=Math.pow(Math.sin(Math.PI*t),.3);return R*s*(1+.07*(t-.5))*(1+.03*Math.sin(t*9+1))}
+function radiusAt(y){var t=y/L+.5,s=Math.pow(Math.sin(Math.PI*t),.38);return R*s*(1+.07*(t-.5))*(1+.03*Math.sin(t*9+1))}
 for(var i=0;i<=N;i++){var yy=(i/N-.5)*L;pts.push(new THREE.Vector2(Math.max(radiusAt(yy),.0005),yy))}
 var geo=new THREE.LatheGeometry(pts,72);
 var bend=function(y){return .07*y*y-.07*.3};
@@ -53,7 +88,8 @@ var pos=geo.attributes.position;
 for(var k=0;k<pos.count;k++)pos.setX(k,pos.getX(k)+bend(pos.getY(k)));
 geo.computeVertexNormals();
 var basePos=geo.attributes.position.array.slice(),baseNor=geo.attributes.normal.array.slice();
-var cuke=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:colorTex(),bumpMap:bumpTex(),bumpScale:2.2,roughness:.42}));
+var cuke=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:colorTex(),bumpMap:bumpTex(),bumpScale:.09,
+ roughness:.5,clearcoat:.45,clearcoatRoughness:.3,envMapIntensity:.55}));
 cuke.frustumCulled=false;
 var head=new THREE.Group();head.add(cuke);scene.add(head);
 

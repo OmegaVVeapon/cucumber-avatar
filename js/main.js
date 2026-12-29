@@ -41,7 +41,11 @@ function loop(){
 }
 loop();
 
+/* index.html?preview shows the cucumber alone: no camera, microphone or face tracker.
+   Handy for working on the look, or on a machine without a webcam. */
+var preview=/[?&]preview\b/.test(location.search);
 (async function(){
+ if(preview){panel.hidden=true;setStatus('Preview mode: camera and face tracking are off.');return}
  var id='';try{id=localStorage.getItem('cukeCam')||''}catch(e){}
  try{await startCam(id)}catch(e){setStatus('Camera problem: '+e.message+'. Close other apps or OBS sources using the webcam.');return}
  if(v('voice')){var mid='';try{mid=localStorage.getItem('cukeMic')||''}catch(e){}
