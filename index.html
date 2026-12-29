@@ -13,6 +13,7 @@
 <div id="panel">
 <p id="status">Starting…</p>
 <label>Camera <select id="camsel"></select></label>
+<label>Avatar (press P) <select data-s id="variant"><option value="cucumber">Cucumber</option><option value="pickle">Pickle</option></select></label>
 <h4>Movement</h4>
 <label>Head strength <input data-s type="range" id="gain" min=".5" max="2.5" step=".05" value="1.3"></label>
 <label>Smoothing <input data-s type="range" id="smooth" min="0" max=".9" step=".01" value=".45"></label>
@@ -33,6 +34,7 @@
 <label>Mouth brightness <input data-s type="range" id="mouthB" min=".6" max="1.8" step=".01" value="1"></label>
 <label>Mouth color saturation <input data-s type="range" id="mouthSat" min="0" max="1.5" step=".01" value="1"></label>
 <h4>Reactions</h4>
+<label>Pickle drips <input data-s type="range" id="drip" min="0" max="2.5" step=".05" value="1"></label>
 <label>Voice reaction <input data-s type="checkbox" id="voice"></label>
 <label>Microphone <select id="micsel"></select></label>
 <div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px"><div id="meter" style="height:6px;border-radius:3px;background:var(--accent);width:0"></div></div>
@@ -48,13 +50,14 @@
 <label>Reverse tilt <input data-s type="checkbox" id="invR"></label>
 <label>Background <select data-s id="bg"><option value="dark">Dark</option><option value="magenta">Magenta screen (best for keying)</option><option value="green">Green screen</option><option value="transparent">Transparent</option></select></label>
 <label>Look straight ahead, then <button id="recenter">Recenter</button></label>
-<p class="hint">Press H to show or hide this panel. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
+<p class="hint">Press H to show or hide this panel, and P to switch between cucumber and pickle. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/cucumber.js"></script>
 <script src="js/patches.js"></script>
+<script src="js/drips.js"></script>
 <script src="js/tracking.js"></script>
 <script src="js/reactions.js"></script>
 <script src="js/main.js"></script>
