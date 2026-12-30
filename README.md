@@ -7,6 +7,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - It falls asleep (closed eyes, breathing, floating Zzz) when it can't see your face, and wakes up with a hop.
 - Optional voice reaction: the cucumber squashes and stretches when you talk.
 - A **pickle variant**: olive, lumpy and wet, and it drips vinegar when it moves. Press **P** to switch between cucumber and pickle.
+- **Bites from Twitch chat**: with [Streamer.bot](https://streamer.bot/), a viewer redeeming a channel point reward takes a bite out of the avatar at a random spot. Crumbs fly, it flinches, and a bitten pickle leaks juice. Bites grow back.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -53,6 +54,27 @@ Open `index.html?preview` to see the cucumber on its own, gently swaying, with n
 
 Add `variant=pickle` or `variant=cucumber` to the address to start as that variant, for example `index.html?preview&variant=pickle`.
 
+## Bites from Twitch chat (Streamer.bot)
+
+A viewer redeems a channel point reward, and a bite is taken out of the avatar at a random spot that is clear of the eyes and mouth. The viewer's name floats up from the bite. A bitten pickle squirts juice and keeps dribbling from the bite until it grows back.
+
+The avatar listens to Streamer.bot's WebSocket Server on the same computer. It takes a bite when **an action named `Crybos bite` runs**, or when **a channel point reward titled `Crybos bite` is redeemed**. Either one is enough, and if both happen for the same redemption it still counts as one bite.
+
+Set it up once in Streamer.bot:
+
+1. **Turn on the WebSocket Server.** Go to **Servers/Clients > WebSocket Server**. Keep the defaults (address `127.0.0.1`, port `8080`, endpoint `/`) and make sure **Auto Start** is on and the server is running.
+2. **Create the reward.** Go to **Platforms > Twitch > Channel Point Rewards**, right-click in the list and choose **Add**. Set the **Title** to `Crybos bite` and pick a cost. Your broadcaster account must be connected in Streamer.bot, and Twitch only offers channel points to Affiliates and Partners.
+3. **Create the action.** Go to **Actions & Queues > Actions**, right-click in the list and choose **Add**. Set the **Name** to `Crybos bite`.
+4. **Connect them.** Select the action, right-click in the **Triggers** pane, and add the Twitch channel reward trigger (**Reward Redemption**). Choose the `Crybos bite` reward in it.
+5. **Try it.** Right-click the trigger and choose **Test Trigger**. The avatar should lose a chunk.
+
+In the avatar's settings panel (press **H**), the **Bites** section shows whether it is connected to Streamer.bot. It keeps trying every few seconds, so the order you start things in does not matter.
+
+- You can add other triggers to the same action, such as a chat command, and add your own sub-actions to it, such as a sound or a chat message.
+- To use a different name, change **Action or reward name** in the panel to match.
+- If you turned on a password in Streamer.bot's WebSocket Server settings, type it into **Password**. It is stored in this browser profile's local storage, unencrypted.
+- To test without Streamer.bot, press **B** or click **Take a bite**.
+
 ## Settings panel
 
 | Section | What it does |
@@ -60,6 +82,7 @@ Add `variant=pickle` or `variant=cucumber` to the address to start as that varia
 | **Movement** | Head strength, smoothing, how bouncy the bottom half is, and cucumber size. |
 | **Eyes and mouth** | Patch size, edge softness, brightness, mouth color, how much margin to keep around the eye and lip outlines, eye zoom, and where the eyes and mouth sit on the cucumber. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
+| **Bites** | Streamer.bot connection (on/off, action or reward name, address, password), how long a bite takes to grow back, whether to show who took the bite, and a **Take a bite** test button. |
 | **Avatar** | Cucumber or pickle (same as pressing **P**). |
 | **Setup** | Mirror mode, reverse turn/nod/tilt, background color, and **Recenter**. |
 
@@ -84,8 +107,10 @@ js/settings.js      Saved settings, panel toggle, background
 js/cucumber.js      Three.js scene, procedural skin and shape, springy bottom half
 js/patches.js       Eye and mouth patches, sleeping face, Zzz
 js/drips.js         Vinegar drips for the pickle
+js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
+js/streamerbot.js   Listens to Streamer.bot and triggers bites
 js/main.js          Render loop and startup
 ```
 
