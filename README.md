@@ -32,10 +32,12 @@ It finds Chrome in the usual install locations (if yours is somewhere else, open
 --disable-features=CalculateNativeWinOcclusion
 --disable-backgrounding-occluded-windows
 --disable-renderer-backgrounding
+--autoplay-policy=no-user-gesture-required
 ```
 
 - `--app=` opens the page in a window with no tabs or address bar.
 - `--user-data-dir` starts a separate Chrome profile so the other flags actually apply, even if Chrome is already open. It also keeps this window's camera permission and slider settings separate.
+- `--autoplay-policy=no-user-gesture-required` lets the page play the bite sound without you having to click inside the window first.
 - The other flags stop Chrome from pausing the window when other windows cover it, which would freeze the capture in OBS.
 
 ## Using it in OBS
@@ -74,6 +76,7 @@ In the avatar's settings panel (press **H**), the **Bites** section shows whethe
 - To use a different name, change **Action or reward name** in the panel to match.
 - If you turned on a password in Streamer.bot's WebSocket Server settings, type it into **Password**. It is stored in this browser profile's local storage, unencrypted.
 - To test without Streamer.bot, press **B** or click **Take a bite**.
+- Each bite plays a chomp sound (`sounds/chomp.mp3`). Set **Bite sound volume** to zero to turn it off, or replace the file to use your own sound. The sound comes out of your computer's speakers like any other app, so OBS picks it up through **Desktop Audio**, not through the Window Capture source.
 
 ## Settings panel
 
@@ -82,7 +85,7 @@ In the avatar's settings panel (press **H**), the **Bites** section shows whethe
 | **Movement** | Head strength, smoothing, how bouncy the bottom half is, and cucumber size. |
 | **Eyes and mouth** | Patch size, edge softness, brightness, mouth color, how much margin to keep around the eye and lip outlines, eye zoom, and where the eyes and mouth sit on the cucumber. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
-| **Bites** | Streamer.bot connection (on/off, action or reward name, address, password), how long a bite takes to grow back, whether to show who took the bite, and a **Take a bite** test button. |
+| **Bites** | Streamer.bot connection (on/off, action or reward name, address, password), how long a bite takes to grow back, whether to show who took the bite, the bite sound volume, and a **Take a bite** test button. |
 | **Avatar** | Cucumber or pickle (same as pressing **P**). |
 | **Setup** | Mirror mode, reverse turn/nod/tilt, background color, and **Recenter**. |
 
@@ -94,6 +97,7 @@ Slider values are saved in the browser's local storage for that window or profil
 - **"Tracker failed to load".** The face tracker and 3D library load from the internet. Check your connection.
 - **Moves the wrong way.** Use the **Reverse turn / nod / tilt** checkboxes. The **Mirror** checkbox makes it behave like a mirror.
 - **OBS capture freezes when the window is covered.** Use the shortcut with the flags above.
+- **No bite sound.** Chrome keeps a page silent until you click inside it. Start the avatar with `launch-cucumber.bat`, which lifts that limit, or click once inside the window. Also check **Bite sound volume** in the panel.
 - **Voice reaction does nothing.** Click once inside the cucumber window (Chrome can keep audio paused until you interact), or add `--autoplay-policy=no-user-gesture-required` to the shortcut.
 - **Glasses frames show in the cutout.** Lower the eye outline margin, raise eye zoom, or use *Shift eye crop up/down*. Lighting from above and to the side also reduces glare.
 
@@ -111,6 +115,7 @@ js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
 js/streamerbot.js   Listens to Streamer.bot and triggers bites
+sounds/chomp.mp3    Sound played when a bite is taken
 js/main.js          Render loop and startup
 ```
 

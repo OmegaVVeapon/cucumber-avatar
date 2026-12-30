@@ -103,6 +103,15 @@ function biteTagShow(text){
  biteTag.position.x=Math.max(-1.2,Math.min(1.2,biteTag.position.x));biteTagAge=0;biteTag.visible=true;
 }
 
+/* Chomp sound. Each bite plays its own copy, so quick bites overlap instead of cutting each other off. */
+var biteSnd=new Audio('sounds/chomp.mp3');biteSnd.preload='auto';
+function biteSound(){
+ var vol=v('biteVol');if(vol<=0)return;
+ try{var a=biteSnd.cloneNode();a.volume=Math.min(1,vol);var p=a.play();
+  /* Chrome keeps sound off until the window has been clicked, unless it was started with the launcher */
+  if(p&&p.catch)p.catch(function(){setStatus('Bite sound was blocked. Click once inside this window, or start it with launch-cucumber.bat.')})}catch(e){}
+}
+
 /* Take a bite. who is the name to show (may be empty). */
 function bite(who){
  var a,y,r=biteRnd(.24,.33),tries=0,ok=false,ey=v('eyeY'),my=v('mouthY');
@@ -130,6 +139,7 @@ function bite(who){
   c.w.set(biteRnd(-9,9),biteRnd(-9,9),biteRnd(-9,9))});
  if(pick)for(i=0;i<12;i++){var d=dripSpawn(a+biteRnd(-.6,.6)*r/rc,y+biteRnd(-.6,.6)*r,biteRnd(.02,.12),0);
   if(d)d.kick.copy(biteN).multiplyScalar(biteRnd(1.2,3.2)).add(biteQ.set(biteRnd(-1,1),biteRnd(-.2,1.6),biteRnd(-1,1)))}
+ biteSound();
  biteKick=1;biteSide=Math.sin(a)>=0?1:-1;S.roll.v+=biteSide*3.5;S.pitch.v+=1.5;
  if(v('biteName'))biteTagShow(who?who+' took a bite!':'CHOMP!');
 }

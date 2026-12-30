@@ -1,7 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
 rem Launches the cucumber avatar in a bare Chrome window that keeps rendering
-rem when other windows cover it (needed for OBS Window Capture).
+rem when other windows cover it (needed for OBS Window Capture), and that may play
+rem the bite sound without being clicked first.
 
 set "CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe"
 if not exist "!CHROME!" set "CHROME=C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
@@ -17,4 +18,4 @@ set "URL=file:///%~dp0index.html"
 set "URL=!URL:\=/!"
 set "URL=!URL: =%%20!"
 
-start "" "!CHROME!" --app="!URL!" --user-data-dir="%LOCALAPPDATA%\CucumberAvatar" --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+start "" "!CHROME!" --app="!URL!" --user-data-dir="%LOCALAPPDATA%\CucumberAvatar" --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required
