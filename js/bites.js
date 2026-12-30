@@ -96,7 +96,10 @@ var biteTag=new THREE.Sprite(new THREE.SpriteMaterial({map:biteTagT,transparent:
 biteTag.visible=false;biteTag.scale.set(2.4,.4,1);scene.add(biteTag);var biteTagAge=9;
 function biteTagShow(text){
  var g=biteTagC.getContext('2d');g.clearRect(0,0,768,128);
- g.font='bold 64px "Trebuchet MS",Verdana,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ var fs=64,font=function(){g.font='bold '+fs+'px "Trebuchet MS",Verdana,sans-serif'};
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';font();
+ /* long lines get smaller letters; a very long name is cut short */
+ var tw=g.measureText(text).width;if(tw>730){fs=Math.max(34,Math.floor(64*730/tw));font()}
  while(g.measureText(text).width>730&&text.length>8)text=text.slice(0,-2);
  g.lineWidth=12;g.strokeStyle='rgba(20,30,15,.9)';g.strokeText(text,384,66);g.fillStyle='#f4f1dc';g.fillText(text,384,66);
  biteTagT.needsUpdate=true;biteTag.position.copy(biteP).addScaledVector(biteN,.3);biteTag.position.z+=.6;biteTag.position.y+=.5;
@@ -130,7 +133,7 @@ function bite(who){
  var live=bites.filter(function(q){return!q.heal});if(live.length>BITE_MAX)live[0].heal=true;
  /* crumbs, a flinch, and for the pickle a squirt of juice */
  head.updateMatrixWorld();biteWorld(a,y);
- var pick=v('variant')==='pickle',F=pick?FLESH.pickle:FLESH.cucumber,n=0;
+ var pick=isPickle(),F=pick?FLESH.pickle:FLESH.cucumber,n=0;
  crumbMats[0].color.setHex(F.crumb);crumbMats[1].color.setHex(F.peel);
  crumbPool.forEach(function(c){if(c.m.visible||n>=16)return;n++;
   c.m.visible=true;c.age=0;c.life=biteRnd(.7,1.2);c.s=biteRnd(.6,1.5);

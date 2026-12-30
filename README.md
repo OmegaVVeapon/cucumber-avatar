@@ -8,6 +8,8 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - Optional voice reaction: the cucumber squashes and stretches when you talk.
 - A **pickle variant**: olive, lumpy and wet, and it drips vinegar when it moves. Press **P** to switch between cucumber and pickle.
 - **Bites from Twitch chat**: with [Streamer.bot](https://streamer.bot/), a viewer redeeming a channel point reward takes a bite out of the avatar at a random spot. Crumbs fly, it flinches, and a bitten pickle leaks juice. Bites grow back.
+- **Pickle Mode from Twitch chat**: another reward turns the avatar into the pickle for 2 minutes, then it turns back.
+- The pickle makes wet slap sounds when its bottom half swings.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -70,13 +72,28 @@ Set it up once in Streamer.bot:
 4. **Connect them.** Select the action, right-click in the **Triggers** pane, and add the Twitch channel reward trigger (**Reward Redemption**). Choose the `Crybos bite` reward in it.
 5. **Try it.** Right-click the trigger and choose **Test Trigger**. The avatar should lose a chunk.
 
-In the avatar's settings panel (press **H**), the **Bites** section shows whether it is connected to Streamer.bot. It keeps trying every few seconds, so the order you start things in does not matter.
+In the avatar's settings panel (press **H**), the **Streamer.bot** section shows whether it is connected to Streamer.bot. It keeps trying every few seconds, so the order you start things in does not matter.
 
 - You can add other triggers to the same action, such as a chat command, and add your own sub-actions to it, such as a sound or a chat message.
 - To use a different name, change **Action or reward name** in the panel to match.
 - If you turned on a password in Streamer.bot's WebSocket Server settings, type it into **Password**. It is stored in this browser profile's local storage, unencrypted.
 - To test without Streamer.bot, press **B** or click **Take a bite**.
 - Each bite plays a chomp sound (`sounds/chomp.mp3`). Set **Bite sound volume** to zero to turn it off, or replace the file to use your own sound. The sound comes out of your computer's speakers like any other app, so OBS picks it up through **Desktop Audio**, not through the Window Capture source.
+
+## Pickle Mode from Twitch chat (Streamer.bot)
+
+A viewer redeems a second reward, and the avatar becomes the pickle for 2 minutes, then goes back to the cucumber. If someone redeems it again while it is running, another 2 minutes are added.
+
+It works the same way as bites. The avatar starts Pickle Mode when **an action named `Pickle Mode` runs**, or when **a channel point reward titled `Pickle Mode` is redeemed**. In Streamer.bot, repeat steps 2 to 5 of the bites setup above with the name `Pickle Mode`: create the reward, create the action, add the Reward Redemption trigger, and test it.
+
+- **Pickle Mode** in the settings panel shows the time left, and has **Start** and **Stop** buttons for testing.
+- **Lasts (sec)** changes the 2 minutes.
+- Pressing **P** while Pickle Mode is running ends it straight away.
+- If the avatar is already the pickle because you chose it, Pickle Mode changes nothing you can see.
+
+### Pickle swing sounds
+
+Whenever the pickle is showing, its springy bottom half makes a wet slap each time it swings out and turns back. One of the sounds in `sounds/plaps/` is picked at random, and bigger swings are louder. Small wobbles stay quiet. **Pickle swing sound volume** in the panel sets the level, and zero turns it off. Like the bite sound, it needs the launcher (or one click inside the window) before Chrome lets it play, and OBS hears it through **Desktop Audio**.
 
 ## Settings panel
 
@@ -85,7 +102,9 @@ In the avatar's settings panel (press **H**), the **Bites** section shows whethe
 | **Movement** | Head strength, smoothing, how bouncy the bottom half is, and cucumber size. |
 | **Eyes and mouth** | Patch size, edge softness, brightness, mouth color, how much margin to keep around the eye and lip outlines, eye zoom, and where the eyes and mouth sit on the cucumber. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
-| **Bites** | Streamer.bot connection (on/off, action or reward name, address, password), how long a bite takes to grow back, whether to show who took the bite, the bite sound volume, and a **Take a bite** test button. |
+| **Streamer.bot** | Connection to Streamer.bot: on/off, address, password. |
+| **Bites** | Action or reward name, how long a bite takes to grow back, whether to show who took the bite, the bite sound volume, and a **Take a bite** test button. |
+| **Pickle Mode** | Action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the pickle swing sound volume. |
 | **Avatar** | Cucumber or pickle (same as pressing **P**). |
 | **Setup** | Mirror mode, reverse turn/nod/tilt, background color, and **Recenter**. |
 
@@ -114,8 +133,10 @@ js/drips.js         Vinegar drips for the pickle
 js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
-js/streamerbot.js   Listens to Streamer.bot and triggers bites
+js/picklemode.js    Timed Pickle Mode and the pickle's swing sounds
+js/streamerbot.js   Listens to Streamer.bot and triggers bites and Pickle Mode
 sounds/chomp.mp3    Sound played when a bite is taken
+sounds/plaps/       Wet slap sounds for the swinging pickle
 js/main.js          Render loop and startup
 ```
 
