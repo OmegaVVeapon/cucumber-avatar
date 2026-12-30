@@ -21,6 +21,9 @@ var panel=$('panel');panel.hidden=inOBS;
 function tog(){panel.hidden=!panel.hidden}
 $('gear').onclick=tog;
 addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey)return;
+ /* typing in a text box is not a hotkey */
+ if(e.target&&e.target.tagName==='INPUT'&&/^(text|password)$/.test(e.target.type))return;
+ if(e.key==='b'||e.key==='B')bite('');
  if(e.key==='h'||e.key==='H')tog();
  if(e.key==='p'||e.key==='P'){$('variant').value=v('variant')==='pickle'?'cucumber':'pickle';save()}});
 function setStatus(s){$('status').textContent=s}

@@ -102,10 +102,11 @@ function pickleBumpTex(){
  var tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;return tx;
 }
 
-var L=3.4,R=.62,N=80,pts=[];
+/* N rings up the body and SEG columns around it: fine enough for a bite to dent the skin cleanly */
+var L=3.4,R=.62,N=140,SEG=120,pts=[];
 function radiusAt(y){var t=y/L+.5,s=Math.pow(Math.sin(Math.PI*t),.38);return R*s*(1+.07*(t-.5))*(1+.03*Math.sin(t*9+1))}
 for(var i=0;i<=N;i++){var yy=(i/N-.5)*L;pts.push(new THREE.Vector2(Math.max(radiusAt(yy),.0005),yy))}
-var geo=new THREE.LatheGeometry(pts,72);
+var geo=new THREE.LatheGeometry(pts,SEG);
 var bend=function(y){return .07*y*y-.07*.3};
 var pos=geo.attributes.position;
 for(var k=0;k<pos.count;k++)pos.setX(k,pos.getX(k)+bend(pos.getY(k)));
