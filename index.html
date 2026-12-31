@@ -64,7 +64,7 @@
 <summary>Chat redeems <span id="sbBadge" class="dot off" title="Streamer.bot connection"></span></summary>
 <h5>Bites</h5>
 <label>Action or reward name <input data-s type="text" id="sbName" value="Crybos bite"></label>
-<label>Bite grows back after (sec) <input data-s type="range" id="biteLast" min="5" max="120" step="1" value="25"></label>
+<label>Bites and cuts grow back after (sec) <input data-s type="range" id="biteLast" min="5" max="120" step="1" value="25"></label>
 <label>Show who took the bite <input data-s type="checkbox" id="biteName" checked></label>
 <label>Bite sound volume <input data-s type="range" id="biteVol" min="0" max="1" step=".05" value=".8"></label>
 <label>Test it (or press B) <button id="biteTest">Take a bite</button></label>
@@ -74,6 +74,11 @@
 <label>Lasts (sec) <input data-s type="range" id="pickleSecs" min="10" max="600" step="10" value="120"></label>
 <label>Test it <span><button id="pickleTest">Start</button> <button id="pickleStop">Stop</button></span></label>
 <label>Pickle swing sound volume <input data-s type="range" id="plapVol" min="0" max="1" step=".05" value=".6"></label>
+<h5>Slices</h5>
+<label>Action or reward name <input data-s type="text" id="sbSlice" value="Cucumber Slice"></label>
+<label>Critical chance (%) <input data-s type="number" id="sliceCrit" min="0" max="100" step="1" value="5"></label>
+<label>Slice sound volume <input data-s type="range" id="sliceVol" min="0" max="1" step=".05" value=".8"></label>
+<label>Test it (or press S) <span><button id="sliceTest">Slice</button> <button id="critTest">Critical</button></span></label>
 <h5>Connection</h5>
 <p id="sbStatus">Streamer.bot: off</p>
 <label>Listen to Streamer.bot <input data-s type="checkbox" id="sbOn" checked></label>
@@ -88,7 +93,7 @@
 <label>Reverse nod <input data-s type="checkbox" id="invP"></label>
 <label>Reverse tilt <input data-s type="checkbox" id="invR"></label>
 <label>Background <select data-s id="bg"><option value="dark">Dark</option><option value="magenta">Magenta screen (best for keying)</option><option value="green">Green screen</option><option value="transparent">Transparent</option></select></label>
-<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, and B to test a bite. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
+<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, B to test a bite, and S to test a slice. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
 </details>
 </div>
 
@@ -99,6 +104,7 @@
 <script src="js/patches.js"></script>
 <script src="js/drips.js"></script>
 <script src="js/bites.js"></script>
+<script src="js/slices.js"></script>
 <script src="js/picklemode.js"></script>
 <script src="js/hat.js"></script>
 <script src="js/tracking.js"></script>

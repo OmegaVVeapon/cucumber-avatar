@@ -1,14 +1,17 @@
 /* Bites: a chunk is bitten out of the cucumber or pickle at a random spot.
    The skin is dented inward, the flesh is painted onto the skin texture, crumbs fly,
    and a bitten pickle leaks juice. Bites grow back after a while.
+   The reshaping and repainting of the skin here also covers the cuts made by slices.js.
    Part of the cucumber avatar. Plain scripts share one global scope,
    so the load order in index.html matters. */
 
 var TAU=Math.PI*2,BITE_MAX=6,bites=[],biteKick=0,biteSide=1;
+/* shallow cuts (see slices.js), and flags it sets when the skin has to be reshaped or repainted */
+var cuts=[],woundMoved=false,woundPaint=false;
 /* flesh colours: rind edge, flesh from the rim to the middle, seeds, and (pickle only) pooled juice */
 var FLESH={
- cucumber:{rind:'#e4f0bc',edge:'#cfe3a2',mid:'#bcd98e',core:'#a5c878',seed:'#f1f5d6',seedLine:'rgba(110,150,70,.55)',crumb:0xcfe3a2,peel:0x2a5a1b},
- pickle:{rind:'#cfcb80',edge:'#b9b662',mid:'#a3a24a',core:'#8a8c38',seed:'#dcd8a2',seedLine:'rgba(90,96,30,.6)',juice:'rgba(120,128,20,.55)',crumb:0xb4b25c,peel:0x4a521b}
+ cucumber:{rind:'#e4f0bc',edge:'#cfe3a2',mid:'#bcd98e',core:'#a5c878',deep:'#7fa255',seed:'#f1f5d6',seedLine:'rgba(110,150,70,.55)',crumb:0xcfe3a2,peel:0x2a5a1b},
+ pickle:{rind:'#cfcb80',edge:'#b9b662',mid:'#a3a24a',core:'#8a8c38',deep:'#6a6e24',seed:'#dcd8a2',seedLine:'rgba(90,96,30,.6)',juice:'rgba(120,128,20,.55)',crumb:0xb4b25c,peel:0x4a521b}
 };
 function biteCopy(c){var k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);return k}
 /* every texture a bite is painted on, with an untouched copy to paint over when bites change */
@@ -24,24 +27,41 @@ var origPos=basePos.slice(),vTh=new Float32Array(origPos.length/3),vRad=new Floa
 for(var bi=0;bi<vTh.length;bi++){var bx0=origPos[bi*3]-bend(origPos[bi*3+1]),bz0=origPos[bi*3+2];
  vTh[bi]=Math.atan2(bx0,bz0);vRad[bi]=Math.hypot(bx0,bz0)}
 
-/* dent the skin inward under every bite, then work out the shading again */
+/* how deep the skin is dented at angle th around the body and height y, under every bite and cut */
+function woundDepth(th,y){
+ var depth=0,j,t,da,s,q,dd;
+ for(j=0;j<bites.length;j++){var b=bites[j],R=b.r*b.k;if(R<.01)continue;
+  t=y-b.y;if(t>R||t<-R)continue;
+  da=th-b.a;da-=Math.round(da/TAU)*TAU;s=da*b.rc;q=(s*s+t*t)/(R*R);if(q>=1)continue;
+  dd=b.depth*b.k*Math.sqrt(1-q);if(dd>depth)depth=dd}
+ /* a cut is a narrow groove along a slanted line */
+ for(j=0;j<cuts.length;j++){var c=cuts[j];if(c.k<.01)continue;
+  t=y-c.y;if(t>c.l||t<-c.l)continue;
+  da=th-c.a;da-=Math.round(da/TAU)*TAU;s=da*c.rc;
+  var u=(s*c.cs+t*c.sn)/c.l,w=(t*c.cs-s*c.sn)/c.wg;q=u*u+w*w;if(q>=1)continue;
+  dd=c.depth*c.k*(1-q);if(dd>depth)depth=dd}
+ return depth;
+}
+/* the first and last columns of the skin sit on the same line down the front; share their shading */
+function seamNormals(na){
+ var last=SEG*(N+1)*3;
+ for(var j=0;j<=N;j++){var a=j*3,c=last+j*3,x=na[a]+na[c],y=na[a+1]+na[c+1],z=na[a+2]+na[c+2],l=Math.hypot(x,y,z)||1;
+  na[a]=na[c]=x/l;na[a+1]=na[c+1]=y/l;na[a+2]=na[c+2]=z/l}
+}
+/* dent the skin inward under every bite and cut, then work out the shading again */
 function biteShape(){
- var n=vTh.length,i,j,b;
+ var n=vTh.length,i,k;
+ for(k=0;k<severs.length;k++)severRim(severs[k]);
  for(i=0;i<n;i++){
-  var y0=origPos[i*3+1],depth=0;
-  for(j=0;j<bites.length;j++){b=bites[j];var R=b.r*b.k;if(R<.01)continue;
-   var t=y0-b.y;if(t>R||t<-R)continue;
-   var da=vTh[i]-b.a;da-=Math.round(da/TAU)*TAU;var s=da*b.rc,q=(s*s+t*t)/(R*R);if(q>=1)continue;
-   var dd=b.depth*b.k*Math.sqrt(1-q);if(dd>depth)depth=dd}
-  var rad=vRad[i],f=rad>1e-4?Math.max(rad-depth,rad*.15)/rad:1,bx=bend(y0);
-  basePos[i*3]=bx+(origPos[i*3]-bx)*f;basePos[i*3+2]=origPos[i*3+2]*f;
+  var y0=origPos[i*3+1],col=(i/(N+1))|0,off=null;
+  for(k=0;k<severs.length;k++){var e=severs[k];if(e.top?y0>e.ry[col]:y0<e.ry[col])off=e}
+  /* skin past a clean cut is gathered onto the cut's edge, where it takes up no room */
+  if(off){basePos[i*3]=off.rim[col*3];basePos[i*3+1]=off.rim[col*3+1];basePos[i*3+2]=off.rim[col*3+2];continue}
+  var rad=vRad[i],f=rad>1e-4?Math.max(rad-woundDepth(vTh[i],y0),rad*.15)/rad:1,bx=bend(y0);
+  basePos[i*3]=bx+(origPos[i*3]-bx)*f;basePos[i*3+1]=y0;basePos[i*3+2]=origPos[i*3+2]*f;
  }
  geo.attributes.position.array.set(basePos);geo.computeVertexNormals();
- /* the first and last columns of the skin sit on the same line down the front; share their shading */
- var na=geo.attributes.normal.array,last=SEG*(N+1)*3;
- for(j=0;j<=N;j++){var a=j*3,c=last+j*3,x=na[a]+na[c],y=na[a+1]+na[c+1],z=na[a+2]+na[c+2],l=Math.hypot(x,y,z)||1;
-  na[a]=na[c]=x/l;na[a+1]=na[c+1]=y/l;na[a+2]=na[c+2]=z/l}
- baseNor.set(na);
+ var na=geo.attributes.normal.array;seamNormals(na);baseNor.set(na);
 }
 
 /* outline of the missing chunk: a round hole with a row of tooth marks around its edge */
@@ -72,6 +92,7 @@ function biteSkinsPaint(all){
   if(!s.stale||cuke.material!==s.mat)return;
   var c=s.tex.image,g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(s.clean,0,0);
   bites.forEach(function(b){bitePaint(g,c.width,c.height,b,s)});
+  cuts.forEach(function(q){cutPaint(g,c.width,c.height,q,s)});
   s.tex.needsUpdate=true;s.stale=false;
  });
 }
@@ -118,10 +139,10 @@ function biteSound(){
 /* Take a bite. who is the name to show (may be empty). */
 function bite(who){
  var a,y,r=biteRnd(.24,.33),tries=0,ok=false,ey=v('eyeY'),my=v('mouthY');
- /* a random spot the viewer can see, clear of the eyes, the mouth and earlier bites */
+ /* a random spot the viewer can see, clear of the eyes, the mouth, earlier bites and any end that is cut off */
  while(!ok&&tries++<40){
   a=biteRnd(-1.7,1.7);y=biteRnd(-1.2,1.3);
-  ok=!(Math.abs(a)<.95&&y>my-.5&&y<ey+.42);
+  ok=!(Math.abs(a)<.95&&y>my-.5&&y<ey+.42)&&skinY(a,y+r)===y+r&&skinY(a,y-r)===y-r;
   bites.forEach(function(b){var da=a-b.a;da-=Math.round(da/TAU)*TAU;if(Math.hypot(da*b.rc,y-b.y)<(r+b.r)*.9)ok=false});
  }
  var rc=radiusAt(y),b={a:(a+TAU)%TAU,y:y,r:r,rc:rc,depth:Math.min(r*.85,rc*.5),k:0,age:0,leak:0,teeth:[],seeds:[]};
@@ -165,8 +186,8 @@ function bitesUpdate(dt,pickle){
   }
   if(b.k===0&&b.heal)bites.splice(i,1);
  }
- if(moved)biteShape();
- biteSkinsPaint(paint);
+ if(moved||woundMoved)biteShape();
+ biteSkinsPaint(paint||woundPaint);woundMoved=woundPaint=false;
  biteKick*=Math.exp(-7*dt);
  crumbPool.forEach(function(c){if(!c.m.visible)return;
   c.age+=dt;c.v.y-=7.5*dt;c.m.position.addScaledVector(c.v,dt);

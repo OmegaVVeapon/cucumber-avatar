@@ -3,7 +3,7 @@
    Part of the cucumber avatar. Plain scripts share one global scope,
    so the load order in index.html matters. */
 
-var DRIPS=130,dripPool=[],dripAcc=0;
+var DRIPS=200,dripPool=[],dripAcc=0;
 var dripGeo=new THREE.SphereGeometry(.036,10,8);
 /* pull the top of the ball up into a point, so it reads as a teardrop */
 (function(){var p=dripGeo.attributes.position;
@@ -22,9 +22,18 @@ var dripProbe=[-1.4,1.2].map(function(y){return{y:y,p:new THREE.Vector3(),ok:fal
 function dripWorld(loc,out){return lagPoint(out.copy(loc)).applyMatrix4(head.matrixWorld)}
 /* the spot on the skin at angle th around the pickle (0 is the front) and height y, in the pickle's own space */
 function skinSpot(th,y,out){var r=radiusAt(y)+.01;return out.set(Math.sin(th)*r+bend(y),y,Math.cos(th)*r)}
+/* Ends that a critical slice has cut off (see slices.js). There is no skin past a cut,
+   so a height past it is moved to the cut's edge. */
+var severs=[];
+function skinY(th,y){
+ for(var i=0;i<severs.length;i++){var e=severs[i],t=th/(Math.PI*2),c=e.ry[Math.round((t-Math.floor(t))*SEG)];
+  if(e.top?y>c:y<c)y=c}
+ return y;
+}
 /* Start one drop clinging to the skin at (th,y). hang is how long it clings, slide is how fast it
    runs down the skin while it clings. Returns the drop, or null when they are all in use. */
 function dripSpawn(th,y,hang,slide){
+ y=skinY(th,y);
  for(var i=0;i<DRIPS;i++){var d=dripPool[i];if(d.m.visible)continue;
   d.m.visible=true;d.age=0;d.s=.7+Math.random()*.8;d.hang=hang;d.life=hang+1+Math.random()*.5;
   d.th=th;d.y=y;d.slide=slide||0;skinSpot(th,y,d.loc);
@@ -48,7 +57,7 @@ function drips(dt,amt){
   d.age+=dt;
   if(d.age<d.hang){
    /* still clinging: ride along with the skin (running down it, if it is a leak), swell, and pick up the skin's speed */
-   if(d.slide){d.y-=d.slide*dt;d.slide+=1.5*dt;if(d.y<-L/2+.08){d.y=-L/2+.08;d.life-=d.hang-d.age;d.hang=d.age}skinSpot(d.th,d.y,d.loc)}
+   if(d.slide){d.y-=d.slide*dt;d.slide+=1.5*dt;var lo=skinY(d.th,-L/2+.08);if(d.y<lo){d.y=lo;d.life-=d.hang-d.age;d.hang=d.age}skinSpot(d.th,d.y,d.loc)}
    dripWorld(d.loc,dripA);
    if(!d.fresh){dripA.sub(d.m.position);d.v.lerp(dripA.multiplyScalar(idt),.6);
     if(d.v.length()>5.5)d.v.setLength(5.5);dripWorld(d.loc,dripA)}
