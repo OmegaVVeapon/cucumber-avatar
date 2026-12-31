@@ -27,12 +27,13 @@ function loop(){
  micLvl+=(tgt-micLvl)*(tgt>micLvl?.5:.12);$('meter').style.width=(micLvl*100)+'%';
  var vs=v('voiceAmt')*micLvl*(1-sa),br=Math.sin(t*1.6)*.02*sa;
  py+=vs*.05;
- /* flinch away from a fresh bite */
+ /* flinch away from a fresh bite or slice */
  roll+=biteKick*biteSide*.16;py-=biteKick*.07;
  head.rotation.set(pitch,yaw,roll,'YXZ');head.position.set(px,py,0);
  head.scale.set(1-vs*.05+br*.5,1+vs*.1+br,1-vs*.05+br*.5);
  var pickle=isPickle();cuke.material=pickle?pickleMat:cukeMat;
  drips(dt,pickle?v('drip'):0);
+ slicesUpdate(dt,pickle);
  bitesUpdate(dt,pickle);
  if(asleep)drawSleep(t);
  zzz(t,sa);
@@ -42,6 +43,7 @@ function loop(){
  mouthP.mesh.scale.set(v('mouthS'),v('mouthS'),1);
  var Z=45,D=6-v('bounce')*4.8,K=1.4,cl=function(x){return Math.max(-.6,Math.min(.6,x*K))};
  deform(cl(sp(S.yaw,yaw,dt,Z,D)-yaw),cl(sp(S.pitch,pitch,dt,Z,D)-pitch),cl(sp(S.roll,roll,dt,Z,D)-roll));
+ slicesAfter(pickle);
  pickleModeUpdate();
  hatUpdate(dt);
  renderer.render(scene,camera);

@@ -11,6 +11,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - **Pickle Mode from Twitch chat**: another reward turns the avatar into the pickle for 2 minutes, then it turns back.
 - The pickle makes wet slap sounds when its bottom half swings.
 - A **birthday hat** you can switch on and off, for the cucumber and the pickle. Press **T**.
+- **Slices from Twitch chat**: a third reward flashes a blade across the avatar and leaves a shallow cut. One slice in twenty is **CRITICAL!** and cuts an end clean off. It grows back.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -97,6 +98,22 @@ It works the same way as bites. The avatar starts Pickle Mode when **an action n
 
 Whenever the pickle is showing, its springy bottom half makes a wet slap each time it swings out and turns back. One of the sounds in `sounds/plaps/` is picked at random, and bigger swings are louder. Small wobbles stay quiet. **Pickle swing sound volume** in the panel sets the level, and zero turns it off. Like the bite sound, it needs the launcher (or one click inside the window) before Chrome lets it play, and OBS hears it through **Desktop Audio**.
 
+## Cucumber Slice from Twitch chat (Streamer.bot)
+
+A viewer redeems a third reward, and a steel blade flashes across the avatar and leaves a shallow, slanted cut at a random spot that is clear of the eyes and mouth. The viewer's name floats up from it. A cut pickle sprays juice the way the blade went and keeps weeping from the cut.
+
+Each slice has a 5% chance to be **critical**. "CRITICAL!" flashes on screen, a heavier sound plays, and the blade goes straight through: the end above the eyes or below the mouth is cut off, tumbles away and falls out of the picture, leaving the cut face showing. A critical slice through the pickle lets out a lot of juice at once, the stump keeps pouring, and the falling piece trails drops.
+
+Cuts close and cut-off ends grow back after the same time as bites (**Bites and cuts grow back after**).
+
+It works the same way as bites. The avatar takes a slice when **an action named `Cucumber Slice` runs**, or when **a channel point reward titled `Cucumber Slice` is redeemed**. In Streamer.bot, repeat steps 2 to 5 of the bites setup above with the name `Cucumber Slice`.
+
+- **Critical chance (%)** in the settings panel changes the 5%. Set it to 0 for no criticals, or 100 to make every slice critical.
+- To test without Streamer.bot, press **S** or click **Slice**. **Critical** forces a critical slice.
+- The sounds are `sounds/slice1.mp3` and `sounds/slice2.mp3` (one is picked at random) and `sounds/slice-critical.mp3`. **Slice sound volume** sets the level, and zero turns them off.
+- Both ends can be off at the same time. A critical slice on an end that is already off puts it back and cuts it again.
+- While the birthday hat is on, only the bottom end can be cut off, and putting the hat on makes a missing top end grow back straight away.
+
 ## Settings panel
 
 The panel starts with the status line, **Recenter**, the **Avatar** switch and the **Birthday hat** checkbox, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
@@ -108,7 +125,7 @@ The panel starts with the status line, **Recenter**, the **Avatar** switch and t
 | **Mouth** | Mouth size, how much margin to keep around the lip outline, brightness, and color saturation. |
 | **Face layout** | Where the eyes and mouth sit on the cucumber (eye spacing, eye height, mouth height) and how soft the patch edges are. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
-| **Chat redeems** | **Bites**: action or reward name, how long a bite takes to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
+| **Chat redeems** | **Bites**: action or reward name, how long bites and cuts take to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Slices**: action or reward name, critical chance, slice sound volume, and **Slice** and **Critical** test buttons. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
 | **Setup** | Camera, mirror mode, reverse turn/nod/tilt, and background color. |
 
 Slider values are saved in the browser's local storage for that window or profile.
@@ -119,7 +136,7 @@ Slider values are saved in the browser's local storage for that window or profil
 - **"Tracker failed to load".** The face tracker and 3D library load from the internet. Check your connection.
 - **Moves the wrong way.** Use the **Reverse turn / nod / tilt** checkboxes. The **Mirror** checkbox makes it behave like a mirror.
 - **OBS capture freezes when the window is covered.** Use the shortcut with the flags above.
-- **No bite sound.** Chrome keeps a page silent until you click inside it. Start the avatar with `launch-cucumber.bat`, which lifts that limit, or click once inside the window. Also check **Bite sound volume** in the panel.
+- **No bite or slice sound.** Chrome keeps a page silent until you click inside it. Start the avatar with `launch-cucumber.bat`, which lifts that limit, or click once inside the window. Also check **Bite sound volume** in the panel.
 - **Voice reaction does nothing.** Click once inside the cucumber window (Chrome can keep audio paused until you interact), or add `--autoplay-policy=no-user-gesture-required` to the shortcut.
 - **Glasses frames show in the cutout.** Lower the eye outline margin, raise eye zoom, or use *Shift eye crop up/down*. Lighting from above and to the side also reduces glare.
 
@@ -135,13 +152,15 @@ js/cucumber.js      Three.js scene, procedural skin and shape, springy bottom ha
 js/patches.js       Eye and mouth patches, sleeping face, Zzz
 js/drips.js         Vinegar drips for the pickle
 js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
+js/slices.js        Slices: blade flash, shallow cuts, critical slices that cut an end off
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
 js/picklemode.js    Timed Pickle Mode and the pickle's swing sounds
 js/hat.js           Birthday hat
-js/streamerbot.js   Listens to Streamer.bot and triggers bites and Pickle Mode
+js/streamerbot.js   Listens to Streamer.bot and triggers bites, Pickle Mode and slices
 sounds/chomp.mp3    Sound played when a bite is taken
 sounds/plaps/       Wet slap sounds for the swinging pickle
+sounds/slice*.mp3   Blade sounds for slices and critical slices
 js/main.js          Render loop and startup
 ```
 
@@ -166,6 +185,7 @@ The scripts are plain classic scripts that share one global scope, so **the load
 
 - [three.js](https://threejs.org/) (MIT), loaded from cdnjs.
 - [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe) (Apache 2.0) and Google's hosted face landmarker model, loaded from jsDelivr and Google Cloud Storage.
+- Slice sounds by floraphonic and DRAGON-STUDIO, from [Pixabay](https://pixabay.com/sound-effects/).
 
 ## License
 
