@@ -12,8 +12,9 @@
 <button id="gear" title="Settings (or press H)">⚙</button>
 <div id="panel">
 <p id="status">Starting…</p>
-<label>Look straight ahead, then <button id="recenter">Recenter</button></label>
+<label>Look ahead, relaxed, then <button id="recenter">Recenter</button></label>
 <label>Avatar (press P) <select data-s id="variant"><option value="cucumber">Cucumber</option><option value="pickle">Pickle</option></select></label>
+<label>Face (press F) <select data-s id="faceMode"><option value="real">Real eyes and mouth</option><option value="cartoon">Cartoon</option></select></label>
 <label>Birthday hat (press T) <input data-s type="checkbox" id="hat"></label>
 <details class="sec" id="sec-movement">
 <summary>Movement</summary>
@@ -46,6 +47,18 @@
 <label>Eye height <input data-s type="range" id="eyeY" min=".2" max="1" step=".005" value=".55"></label>
 <label>Mouth height <input data-s type="range" id="mouthY" min="-.4" max=".5" step=".005" value=".06"></label>
 <label>Edge softness <input data-s type="range" id="soft" min=".05" max=".9" step=".01" value=".35"></label>
+<div class="reset-row"><button data-reset>Reset section</button></div>
+</details>
+<details class="sec" id="sec-anim">
+<summary>Cartoon face</summary>
+<p class="hint">Used when Face is set to Cartoon. Eye size, spacing and heights apply to it too. Recenter with a relaxed face to set what "neutral" is.</p>
+<label>Blink sensitivity <input data-s type="range" id="blinkSens" min=".6" max="1.8" step=".05" value="1"></label>
+<label>Brow movement <input data-s type="range" id="browGain" min="0" max="2" step=".05" value="1"></label>
+<label>Mouth movement <input data-s type="range" id="mouthGain" min=".5" max="2" step=".05" value="1"></label>
+<label>Eye look <input data-s type="range" id="gazeGain" min="0" max="2" step=".05" value="1"></label>
+<label>Brow height <input data-s type="range" id="browY" min="-.12" max=".12" step=".005" value="0"></label>
+<label>Show teeth and tongue <input data-s type="checkbox" id="showTeeth" checked></label>
+<pre id="exmon" class="mon">Not tracking yet</pre>
 <div class="reset-row"><button data-reset>Reset section</button></div>
 </details>
 <details class="sec" id="sec-reactions">
@@ -93,7 +106,7 @@
 <label>Reverse nod <input data-s type="checkbox" id="invP"></label>
 <label>Reverse tilt <input data-s type="checkbox" id="invR"></label>
 <label>Background <select data-s id="bg"><option value="dark">Dark</option><option value="magenta">Magenta screen (best for keying)</option><option value="green">Green screen</option><option value="transparent">Transparent</option></select></label>
-<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, B to test a bite, and S to test a slice. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
+<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, F for the face, B to test a bite, and S to test a slice. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
 </details>
 </div>
 
@@ -102,6 +115,7 @@
 <script src="js/panel.js"></script>
 <script src="js/cucumber.js"></script>
 <script src="js/patches.js"></script>
+<script src="js/cartoonface.js"></script>
 <script src="js/drips.js"></script>
 <script src="js/bites.js"></script>
 <script src="js/slices.js"></script>
