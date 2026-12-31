@@ -50,7 +50,8 @@ var hat=(function(){
 
 /* called every frame from main.js, after the head has been placed */
 function hatUpdate(dt){
- var on=v('hat');
+ /* a Dimension Slash that cuts the top end off knocks the hat off with it, until the end has grown back */
+ var on=v('hat')&&!severs.some(function(e){return e.hatOff});
  hatCam+=((on?1:0)-hatCam)*Math.min(1,dt*4);
  var s=sp(hatPop,on?1:0,dt,170,11);
  if(!on&&s<.01){hat.visible=false;return}

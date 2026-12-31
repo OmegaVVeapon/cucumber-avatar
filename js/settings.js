@@ -27,6 +27,7 @@ addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target&&e.target.tagName==='INPUT'&&/^(text|password|number)$/.test(e.target.type))return;
  if(e.key==='b'||e.key==='B')bite('');
  if(e.key==='s'||e.key==='S')slice('');
+ if(e.key==='d'||e.key==='D')slice('','dim');
  if(e.key==='x'||e.key==='X')throwObject('');
  if(e.key==='h'||e.key==='H')tog();
  if(e.key==='f'||e.key==='F'){$('faceMode').value=$('faceMode').value==='cartoon'?'real':'cartoon';save()}
