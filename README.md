@@ -11,6 +11,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - **Pickle Mode from Twitch chat**: another reward turns the avatar into the pickle for 2 minutes, then it turns back.
 - The pickle makes wet slap sounds when its bottom half swings.
 - A **birthday hat** you can switch on and off, for the cucumber and the pickle. Press **T**.
+- A **cartoon face** as an alternative to your real eyes and mouth: drawn eyes, eyebrows and mouth that copy your blinks, brows, gaze and mouth shape. Press **F** to switch.
 - **Slices from Twitch chat**: a third reward flashes a blade across the avatar and leaves a shallow cut. One slice in twenty is **CRITICAL!** and cuts an end clean off. It grows back.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
@@ -24,6 +25,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 4. Press **H** to show or hide the settings panel.
 5. Press **P** to switch between the cucumber and the pickle. The choice is remembered. Like **H**, the key only works while the cucumber window is the active window.
 6. Press **T** to put the birthday hat on or take it off. This is remembered too.
+7. Press **F** to switch between your real eyes and mouth and the cartoon face. This is remembered too.
 
 ### Launch it as a bare window (recommended for OBS)
 
@@ -59,7 +61,7 @@ OBS's built-in Browser Source does **not** reliably allow camera access, so capt
 
 Open `index.html?preview` to see the cucumber on its own, gently swaying, with no camera, microphone or face tracker. It is useful for working on the look, or on a machine without a webcam. Press **H** for the settings panel.
 
-Add `variant=pickle` or `variant=cucumber` to the address to start as that variant, for example `index.html?preview&variant=pickle`.
+Add `variant=pickle` or `variant=cucumber` to the address to start as that variant, for example `index.html?preview&variant=pickle`. Add `face=cartoon` or `face=real` to pick the face the same way. With no camera, the cartoon face idles: it blinks and glances around.
 
 ## Bites from Twitch chat (Streamer.bot)
 
@@ -116,7 +118,7 @@ It works the same way as bites. The avatar takes a slice when **an action named 
 
 ## Settings panel
 
-The panel starts with the status line, **Recenter**, the **Avatar** switch and the **Birthday hat** checkbox, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
+The panel starts with the status line, **Recenter**, the **Avatar** switch, the **Face** switch and the **Birthday hat** checkbox, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
 
 | Section | What it does |
 | --- | --- |
@@ -124,6 +126,7 @@ The panel starts with the status line, **Recenter**, the **Avatar** switch and t
 | **Eyes** | Eye size, how much margin to keep around the eye outline, eye zoom, shifting the crop up or down, and brightness. |
 | **Mouth** | Mouth size, how much margin to keep around the lip outline, brightness, and color saturation. |
 | **Face layout** | Where the eyes and mouth sit on the cucumber (eye spacing, eye height, mouth height) and how soft the patch edges are. |
+| **Cartoon face** | Settings for the cartoon face: blink sensitivity, how much the brows, mouth and eye gaze move, brow height, whether to show teeth and tongue, and a live readout of what the tracker sees. The crop, brightness and outline sliders in **Eyes** and **Mouth** only affect the real face. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
 | **Chat redeems** | **Bites**: action or reward name, how long bites and cuts take to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Slices**: action or reward name, critical chance, slice sound volume, and **Slice** and **Critical** test buttons. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
 | **Setup** | Camera, mirror mode, reverse turn/nod/tilt, and background color. |
@@ -150,6 +153,7 @@ js/settings.js      Saved settings, panel toggle, background
 js/panel.js         Settings panel: collapsible sections, reset buttons, connection dot
 js/cucumber.js      Three.js scene, procedural skin and shape, springy bottom half
 js/patches.js       Eye and mouth patches, sleeping face, Zzz
+js/cartoonface.js   Cartoon eyes, eyebrows and mouth driven by your expression
 js/drips.js         Vinegar drips for the pickle
 js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
 js/slices.js        Slices: blade flash, shallow cuts, critical slices that cut an end off
@@ -196,3 +200,19 @@ No license has been chosen yet. Until one is added, others can't legally reuse t
 Tick **Birthday hat** in the panel, or press **T**, to put a party hat on the avatar. It is a striped paper cone with a gold rim and a pom-pom, and it works the same on the cucumber and the pickle. It pops on with a bounce and swings a little behind the head when you move or when a bite makes the avatar flinch.
 
 While the hat is on, the camera zooms out about 10% so the tip stays inside the window. If you have sized your OBS source to the avatar, you may want to adjust it, or raise **Cucumber size** a touch to compensate. The choice is saved, so the hat stays on at the next launch until you switch it off.
+
+## Cartoon face
+
+Set **Face** to **Cartoon** in the panel, or press **F**, to swap your real eyes and mouth for a drawn face that copies your expression. Nothing from your camera video appears on stream in this mode, so glasses glare, dark rooms and yellow teeth stop mattering. The face tracker still needs to see you.
+
+It follows:
+- **Blinks**, each eye separately, so winks work.
+- **Eyebrows**: each one raised or lowered, and whether the inner ends tip up (sad or worried) or down (angry). The eyelids slant to match.
+- **Gaze**: the pupils look where you look.
+- **Mouth**: open, smile or frown, and small round shapes like "oo". Teeth and a tongue show when the mouth is open, and a big smile squints the eyes a little.
+
+When it can't see your face it idles with an occasional blink and a glance around, and when you step away for long enough it falls asleep as usual.
+
+**Setting it up.** Look at the camera with a relaxed face and click **Recenter**. That sets what "neutral" means for your eyes and brows. Then pull faces and watch the **Cartoon face** section. Its readout shows what the tracker is seeing. If something is too weak or too jumpy, adjust **Blink sensitivity**, **Brow movement**, **Mouth movement** or **Eye look**. Glasses and dim light make blinks and brows less reliable than the mouth, so these sliders matter more for you than for most people.
+
+**How it works.** Blinks, brows and gaze are measured from the face landmarks, against your own neutral face. The mouth uses the expression scores the face tracker can output (jaw open, smile, frown, pucker), and falls back to the landmarks if those are not available. Everything is smoothed and drawn every frame.

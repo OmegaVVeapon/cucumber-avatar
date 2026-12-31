@@ -8,18 +8,33 @@ function onSurface(x,y){return new THREE.Vector3(x+bend(y),y,Math.sqrt(Math.max(
 function mkPatch(pw,ph,w,h){
  var c=document.createElement('canvas');c.width=pw;c.height=ph;
  var tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
- var g=new THREE.PlaneGeometry(w,h,14,1),p=g.attributes.position;
- for(var i=0;i<p.count;i++){var x=p.getX(i);p.setZ(i,-x*x/1.2)}
+ var g=new THREE.PlaneGeometry(w,h,14,6);
  var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
  var mk=document.createElement('canvas');mk.width=pw;mk.height=ph;
- return {c:c,ctx:c.getContext('2d'),tex:tex,mesh:m,m:mk,mg:mk.getContext('2d')};
+ m.frustumCulled=false;
+ return {c:c,ctx:c.getContext('2d'),tex:tex,mesh:m,m:mk,mg:mk.getContext('2d'),base:g.attributes.position.array.slice()};
 }
-function place(P,x,y){P.mesh.position.copy(onSurface(x,y));
- P.mesh.rotation.y=Math.asin(Math.max(-1,Math.min(1,x/radiusAt(y))));face.add(P.mesh)}
+function place(P,x,y){setPos(P,x,y);face.add(P.mesh)}
 var eyeL=mkPatch(160,112,.34,.238),eyeR=mkPatch(160,112,.34,.238),mouthP=mkPatch(256,192,.58,.435);
 place(eyeL,-.2,.55);place(eyeR,.2,.55);place(mouthP,0,.06);
-function setPos(P,x,y){P.mesh.position.copy(onSurface(x,y));
- P.mesh.rotation.y=Math.asin(Math.max(-1,Math.min(1,x/radiusAt(y))))}
+/* Put a patch at x (sideways from the middle line) and y (up the body), and mould it onto the skin:
+   every point of the sheet is pushed out to the actual surface at its own height and sideways position,
+   because the body bends and widens below the eyes and a flat sheet would dip into it there.
+   Set the patch's scale before calling this, since the moulding depends on its size. */
+var PATCH_OFF=.014;
+function setPos(P,x,y){
+ var m=P.mesh,s=m.scale.x||1,sz=m.scale.z||1,C=onSurface(x,y),phi=Math.asin(Math.max(-1,Math.min(1,x/radiusAt(y))));
+ m.position.copy(C);m.rotation.y=phi;
+ var cs=Math.cos(phi),sn=Math.sin(phi),pa=m.geometry.attributes.position.array,b=P.base;
+ for(var i=0;i<pa.length;i+=3){
+  var lx=b[i]*s,wx=C.x+lx*cs,wy=C.y+b[i+1]*s;
+  var r=radiusAt(wy);if(!(r>0))r=.001;
+  var xa=wx-bend(wy),zs=Math.sqrt(Math.max(r*r-xa*xa,0))+PATCH_OFF;
+  var dx=wx-C.x,dz=zs-C.z;
+  pa[i]=(dx*cs-dz*sn)/s;pa[i+1]=b[i+1];pa[i+2]=(dx*sn+dz*cs)/sz;
+ }
+ m.geometry.attributes.position.needsUpdate=true;
+}
 
 /* sleeping face and floating Zzz */
 function drawSleep(t){
