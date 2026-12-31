@@ -31,11 +31,12 @@ function skinY(th,y){
  return y;
 }
 /* Start one drop clinging to the skin at (th,y). hang is how long it clings, slide is how fast it
-   runs down the skin while it clings. Returns the drop, or null when they are all in use. */
-function dripSpawn(th,y,hang,slide){
+   runs down the skin while it clings. Returns the drop, or null when they are all in use.
+   mat is an optional material, for juice that is not pickle brine. */
+function dripSpawn(th,y,hang,slide,mat){
  y=skinY(th,y);
  for(var i=0;i<DRIPS;i++){var d=dripPool[i];if(d.m.visible)continue;
-  d.m.visible=true;d.age=0;d.s=.7+Math.random()*.8;d.hang=hang;d.life=hang+1+Math.random()*.5;
+  d.m.visible=true;d.m.material=mat||dripMat;d.age=0;d.s=.7+Math.random()*.8;d.hang=hang;d.life=hang+1+Math.random()*.5;
   d.th=th;d.y=y;d.slide=slide||0;skinSpot(th,y,d.loc);
   d.v.set(0,0,0);d.kick.set(0,0,0);d.fresh=true;d.gone=false;d.m.quaternion.set(0,0,0,1);d.m.scale.setScalar(.01);
   dripWorld(d.loc,d.m.position);return d}

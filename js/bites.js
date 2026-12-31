@@ -7,7 +7,7 @@
 
 var TAU=Math.PI*2,BITE_MAX=6,bites=[],biteKick=0,biteSide=1;
 /* shallow cuts (see slices.js), and flags it sets when the skin has to be reshaped or repainted */
-var cuts=[],woundMoved=false,woundPaint=false;
+var cuts=[],stains=[],woundMoved=false,woundPaint=false;
 /* flesh colours: rind edge, flesh from the rim to the middle, seeds, and (pickle only) pooled juice */
 var FLESH={
  cucumber:{rind:'#e4f0bc',edge:'#cfe3a2',mid:'#bcd98e',core:'#a5c878',deep:'#7fa255',seed:'#f1f5d6',seedLine:'rgba(110,150,70,.55)',crumb:0xcfe3a2,peel:0x2a5a1b},
@@ -91,6 +91,7 @@ function biteSkinsPaint(all){
   if(all)s.stale=true;
   if(!s.stale||cuke.material!==s.mat)return;
   var c=s.tex.image,g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(s.clean,0,0);
+  stains.forEach(function(q){stainPaint(g,c.width,c.height,q,s)});
   bites.forEach(function(b){bitePaint(g,c.width,c.height,b,s)});
   cuts.forEach(function(q){cutPaint(g,c.width,c.height,q,s)});
   s.tex.needsUpdate=true;s.stale=false;

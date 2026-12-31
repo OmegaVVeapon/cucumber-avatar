@@ -1,13 +1,13 @@
 /* Streamer.bot link: listens on Streamer.bot's WebSocket Server. When the bite, Pickle Mode or
    slice action runs (or the channel point reward of the same name is redeemed), it takes a bite,
-   starts Pickle Mode or takes a slice.
+   starts Pickle Mode, takes a slice or throws something.
    Part of the cucumber avatar. Plain scripts share one global scope,
    so the load order in index.html matters. */
 
 var sb={ws:null,timer:0,seen:{}};
 /* what chat can set off: the settings box holding the action or reward name, and what to do */
 var SB_HOOKS=[{id:'sbName',run:function(who){bite(who)}},{id:'sbPickle',run:function(who){pickleMode(who)}},
- {id:'sbSlice',run:function(who){slice(who)}}];
+ {id:'sbSlice',run:function(who){slice(who)}},{id:'sbThrow',run:function(who){throwObject(who)}}];
 function sbNames(){return SB_HOOKS.map(function(h){return $(h.id).value.trim()}).filter(Boolean).map(function(n){return'"'+n+'"'}).join(', ')}
 function sbStatus(s){$('sbStatus').textContent='Streamer.bot: '+s}
 function sbSend(o){try{sb.ws.send(JSON.stringify(o))}catch(e){}}

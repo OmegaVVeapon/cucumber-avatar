@@ -13,6 +13,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - A **birthday hat** you can switch on and off, for the cucumber and the pickle. Press **T**.
 - A **cartoon face** as an alternative to your real eyes and mouth: drawn eyes, eyebrows and mouth that copy your blinks, brows, gaze and mouth shape. Press **F** to switch.
 - **Slices from Twitch chat**: a third reward flashes a blade across the avatar and leaves a shallow cut. One slice in twenty is **CRITICAL!** and cuts an end clean off. It grows back.
+- **Throw object from Twitch chat**: one reward throws a random object at the avatar. Tomatoes, peaches, plums and water balloons splat and leave a stain that runs down the skin. A rubber duck, a tennis ball and a frying pan bonk it, bounce off, and leave it seeing stars.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -116,6 +117,22 @@ It works the same way as bites. The avatar takes a slice when **an action named 
 - Both ends can be off at the same time. A critical slice on an end that is already off puts it back and cuts it again.
 - While the birthday hat is on, only the bottom end can be cut off, and putting the hat on makes a missing top end grow back straight away.
 
+## Throw object from Twitch chat (Streamer.bot)
+
+A viewer redeems a fourth reward, and something is thrown at the avatar from off screen. Each redeem picks one object at random from the pool, never the same one twice in a row. The viewer's name floats up from the spot it hit.
+
+- **Soft objects** (tomato, peach, plum, water balloon) squash against the skin and burst. A stain is painted onto the skin, bits and juice fly, and drops run down from the stain. The water balloon pops and leaves a faint wet patch that dries quickly. Stains stay clear of the eyes and mouth.
+- **Solid objects** (rubber duck, tennis ball, frying pan) bonk the avatar, which gets shoved and sees stars, and then bounce off and fall away. They can land anywhere, including the face. The frying pan hits hardest.
+- Several redeems at once go out one after another, a fraction of a second apart.
+
+It works the same way as bites. The avatar throws something when **an action named `Throw object` runs**, or when **a channel point reward titled `Throw object` is redeemed**. In Streamer.bot, repeat steps 2 to 5 of the bites setup with that name.
+
+- **Mess stays for (sec)** in the settings panel is how long stains last before they fade out.
+- **Show who threw it** turns the floating name on or off, and **Throw sound volume** sets the level of the squelches and bonks (zero turns them off).
+- To test without Streamer.bot, press **X**, or use **Throw** in the panel. The list beside it picks one object instead of a random one.
+- Splats use the wet slap sounds in `sounds/plaps/`. The duck, ball and pan sounds are made on the spot, so there are no extra sound files.
+- Everything is drawn in code, so there are no new image or model files. To add an object, add a build function and an entry to `TH_TYPES` in `js/throws.js`.
+
 ## Settings panel
 
 The panel starts with the status line, **Recenter**, the **Avatar** switch, the **Face** switch and the **Birthday hat** checkbox, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
@@ -128,7 +145,7 @@ The panel starts with the status line, **Recenter**, the **Avatar** switch, the 
 | **Face layout** | Where the eyes and mouth sit on the cucumber (eye spacing, eye height, mouth height) and how soft the patch edges are. |
 | **Cartoon face** | Settings for the cartoon face: blink sensitivity, how much the brows, mouth and eye gaze move, brow height, whether to show teeth and tongue, and a live readout of what the tracker sees. The crop, brightness and outline sliders in **Eyes** and **Mouth** only affect the real face. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
-| **Chat redeems** | **Bites**: action or reward name, how long bites and cuts take to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Slices**: action or reward name, critical chance, slice sound volume, and **Slice** and **Critical** test buttons. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
+| **Chat redeems** | **Bites**: action or reward name, how long bites and cuts take to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Throw object**: action or reward name, how long stains last, whether to show who threw it, throw sound volume, and a **Throw** test button with an object picker. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Slices**: action or reward name, critical chance, slice sound volume, and **Slice** and **Critical** test buttons. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
 | **Setup** | Camera, mirror mode, reverse turn/nod/tilt, and background color. |
 
 Slider values are saved in the browser's local storage for that window or profile.
@@ -157,11 +174,12 @@ js/cartoonface.js   Cartoon eyes, eyebrows and mouth driven by your expression
 js/drips.js         Vinegar drips for the pickle
 js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
 js/slices.js        Slices: blade flash, shallow cuts, critical slices that cut an end off
+js/throws.js        Thrown objects: the object pool, flight, splat stains, bonks and stars
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
 js/picklemode.js    Timed Pickle Mode and the pickle's swing sounds
 js/hat.js           Birthday hat
-js/streamerbot.js   Listens to Streamer.bot and triggers bites, Pickle Mode and slices
+js/streamerbot.js   Listens to Streamer.bot and triggers bites, Pickle Mode, slices and throws
 sounds/chomp.mp3    Sound played when a bite is taken
 sounds/plaps/       Wet slap sounds for the swinging pickle
 sounds/slice*.mp3   Blade sounds for slices and critical slices
@@ -203,7 +221,7 @@ While the hat is on, the camera zooms out about 10% so the tip stays inside the 
 
 ## Cartoon face
 
-Set **Face** to **Cartoon** in the panel, or press **F**, to swap your real eyes and mouth for a drawn face that copies your expression. Nothing from your camera video appears on stream in this mode, so glasses glare, dark rooms and yellow teeth stop mattering. The face tracker still needs to see you.
+Set **Face** to **Cartoon** in the panel, or press **F**, to swap your real eyes and mouth for a drawn face that copies your expression. Nothing from your camera video appears on stream in this mode, so glasses glare and dark rooms stop mattering. The face tracker still needs to see you.
 
 It follows:
 - **Blinks**, each eye separately, so winks work.
