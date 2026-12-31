@@ -47,6 +47,7 @@ function loop(){
  slicesAfter(pickle);
  pickleModeUpdate();
  hatUpdate(dt);
+ throwsUpdate(dt);
  renderer.render(scene,camera);
 }
 loop();
