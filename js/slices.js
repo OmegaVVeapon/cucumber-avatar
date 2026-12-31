@@ -141,7 +141,8 @@ function sliceCrumbs(n,spread,pick){
    ordinary slice, a critical one or a Dimension Slash; left out, the chance settings decide. */
 function slice(who,kind){
  if(kind===true)kind='crit';else if(kind===false)kind='cut';
- if(!kind){var r=Math.random()*100,d=v('dimPct');kind=r<d?'dim':r<d+v('critPct')?'crit':'cut'}
+ /* while the avatar is powered up a Dimension Slash is 5 points likelier */
+ if(!kind){var r=Math.random()*100,d=v('dimPct')+(puOn()?5:0);kind=r<d?'dim':r<d+v('critPct')?'crit':'cut'}
  /* one Dimension Slash at a time */
  if(kind==='dim'&&dim)kind='crit';
  head.updateMatrixWorld();

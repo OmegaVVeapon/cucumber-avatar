@@ -158,7 +158,7 @@ Chat can still break it. Every dodge drains the energy bar, and the bar shows ho
 
 At zero the hair falls off, the aura goes out and "POWER DOWN!" flashes. The avatar is then **worn out** for a minute: it slouches, glows faintly red, and every attack lands again. After that it is back to normal.
 
-An ordinary bite, slice or throw counts as one dodge, and by default twenty dodges empty the bar. A critical slice counts as two, and a whole Dimension Slash as about five.
+An ordinary bite, slice or throw counts as one dodge, and by default twenty dodges empty the bar. A critical slice counts as two, and a whole Dimension Slash as about five. To give chat a better shot at that, the Dimension Slash chance is 5 points higher while the avatar is powered up (10% with the default setting), and goes back to normal as soon as the power-up ends.
 
 **When it happens.** Once an hour the avatar rolls the dice, with a 10% chance of powering up. You can also set it off yourself: press **U**, click **Power up** in the panel, or run a Streamer.bot action named `Cucumber Power Up` (handy for a Stream Deck button). Pressing **U** again, or **Stop**, ends it quietly without the worn-out minute.
 
