@@ -25,6 +25,7 @@ addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target&&e.target.tagName==='INPUT'&&/^(text|password)$/.test(e.target.type))return;
  if(e.key==='b'||e.key==='B')bite('');
  if(e.key==='h'||e.key==='H')tog();
+ if(e.key==='t'||e.key==='T'){$('hat').checked=!$('hat').checked;save()}
  /* P switches the avatar; while Pickle Mode is running it ends that and goes back to the cucumber */
  if(e.key==='p'||e.key==='P'){$('variant').value=isPickle()?'cucumber':'pickle';pickleModeStop();save()}});
 function setStatus(s){$('status').textContent=s}
