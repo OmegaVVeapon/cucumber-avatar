@@ -89,9 +89,10 @@
 <label>Pickle swing sound volume <input data-s type="range" id="plapVol" min="0" max="1" step=".05" value=".6"></label>
 <h5>Slices</h5>
 <label>Action or reward name <input data-s type="text" id="sbSlice" value="Cucumber Slice"></label>
-<label>Critical chance (%) <input data-s type="number" id="sliceCrit" min="0" max="100" step="1" value="5"></label>
+<label>Critical chance (%) <input data-s type="number" id="critPct" min="0" max="100" step="1" value="10"></label>
+<label>Dimension Slash chance (%) <input data-s type="number" id="dimPct" min="0" max="100" step="1" value="5"></label>
 <label>Slice sound volume <input data-s type="range" id="sliceVol" min="0" max="1" step=".05" value=".8"></label>
-<label>Test it (or press S) <span><button id="sliceTest">Slice</button> <button id="critTest">Critical</button></span></label>
+<label>Test it (or press S) <span><button id="sliceTest">Slice</button> <button id="critTest">Critical</button> <button id="dimTest">Dimension</button></span></label>
 <h5>Throw object</h5>
 <label>Action or reward name <input data-s type="text" id="sbThrow" value="Throw object"></label>
 <label>Mess stays for (sec) <input data-s type="range" id="throwLast" min="5" max="120" step="1" value="25"></label>
@@ -112,7 +113,7 @@
 <label>Reverse nod <input data-s type="checkbox" id="invP"></label>
 <label>Reverse tilt <input data-s type="checkbox" id="invR"></label>
 <label>Background <select data-s id="bg"><option value="dark">Dark</option><option value="magenta">Magenta screen (best for keying)</option><option value="green">Green screen</option><option value="transparent">Transparent</option></select></label>
-<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, F for the face, B to test a bite, S to test a slice, and X to throw something. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
+<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, F for the face, B to test a bite, S to test a slice, D for a Dimension Slash, and X to throw something. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
 </details>
 </div>
 

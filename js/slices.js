@@ -1,12 +1,15 @@
 /* Slices: a blade flashes across the cucumber or pickle and leaves a shallow cut at a random spot.
    Now and then a slice is critical: it goes straight through and the end past the cut falls off.
+   More rarely it is a Dimension Slash: a string of quick cuts in time with its sound, ending with
+   both ends cut off.
    Cuts close and cut-off ends grow back after a while, like bites. A cut pickle leaks juice.
    Part of the cucumber avatar. Plain scripts share one global scope,
    so the load order in index.html matters. */
 
 var SLICE_MAX=8,sliceV=new THREE.Vector3(),sliceU=new THREE.Vector3(),sliceQ=new THREE.Quaternion();
 
-/* two ordinary slice sounds, picked at random, and one for a critical slice */
+/* two ordinary slice sounds, picked at random, one for a critical slice, and one for a Dimension Slash */
+var dimSnd=new Audio('sounds/dimension-slash.mp3');dimSnd.preload='auto';
 var sliceSnd=['sounds/slice1.mp3','sounds/slice2.mp3','sounds/slice-critical.mp3'].map(function(f){var a=new Audio(f);a.preload='auto';return a});
 function sliceSound(crit){
  var vol=v('sliceVol');if(vol<=0)return;
@@ -21,7 +24,7 @@ var flashC=document.createElement('canvas');flashC.width=512;flashC.height=64;
   g.beginPath();g.moveTo(2,32);g.quadraticCurveTo(310,32-q[0]*2,510,32);g.quadraticCurveTo(310,32+q[0]*2,2,32);g.fillStyle=q[1];g.fill()})})();
 var flashTex=new THREE.CanvasTexture(flashC);flashTex.encoding=THREE.sRGBEncoding;
 var flashGeo=new THREE.PlaneGeometry(1,1);flashGeo.translate(.5,0,0);
-var flashes=[0,1,2].map(function(){
+var flashes=[0,1,2,3,4,5,6,7].map(function(){
  var m=new THREE.Mesh(flashGeo,new THREE.MeshBasicMaterial({map:flashTex,transparent:true,depthTest:false,depthWrite:false}));
  m.visible=false;m.renderOrder=20;m.frustumCulled=false;scene.add(m);return{m:m,age:0,len:1,wid:1,dur:1}});
 /* p and q are the two ends of the cut in the scene; the blade sweeps from p towards q and on past both */
@@ -31,18 +34,24 @@ function sliceFlash(p,q,len,wid,dur){
  f.m.rotation.z=Math.atan2(dy,dx);f.age=0;f.len=len;f.wid=wid;f.dur=dur;f.m.scale.set(.01,wid,1);f.m.material.opacity=1;f.m.visible=true;
 }
 
-/* "CRITICAL!" in big letters */
-var critC=document.createElement('canvas');critC.width=768;critC.height=192;
-(function(){var g=critC.getContext('2d'),fs=124,font=function(){g.font='italic 900 '+fs+'px Impact,"Arial Black",sans-serif'};
+/* a few words in big letters: cols are the fill from top to bottom, edge is the outline */
+function bigTex(text,cols,edge){
+ var c=document.createElement('canvas');c.width=768;c.height=192;
+ var g=c.getContext('2d'),fs=124,font=function(){g.font='italic 900 '+fs+'px Impact,"Arial Black",sans-serif'};
  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';font();
- var tw=g.measureText('CRITICAL!').width;if(tw>690){fs=Math.floor(fs*690/tw);font()}
- var gr=g.createLinearGradient(0,40,0,160);gr.addColorStop(0,'#fff6a8');gr.addColorStop(.5,'#ffc21a');gr.addColorStop(1,'#ff3b1a');
- g.lineWidth=24;g.strokeStyle='#3a0606';g.strokeText('CRITICAL!',384,100);
- g.lineWidth=9;g.strokeStyle='#fff';g.strokeText('CRITICAL!',384,100);
- g.fillStyle=gr;g.fillText('CRITICAL!',384,100)})();
-var critTex=new THREE.CanvasTexture(critC);critTex.encoding=THREE.sRGBEncoding;
-var critTag=new THREE.Sprite(new THREE.SpriteMaterial({map:critTex,transparent:true,depthTest:false,opacity:0}));
+ var tw=g.measureText(text).width;if(tw>690){fs=Math.floor(fs*690/tw);font()}
+ var gr=g.createLinearGradient(0,100-fs*.45,0,100+fs*.45);gr.addColorStop(0,cols[0]);gr.addColorStop(.5,cols[1]);gr.addColorStop(1,cols[2]);
+ g.lineWidth=24;g.strokeStyle=edge;g.strokeText(text,384,100);
+ g.lineWidth=9;g.strokeStyle='#fff';g.strokeText(text,384,100);
+ g.fillStyle=gr;g.fillText(text,384,100);
+ var tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return tx;
+}
+var bigTexs={crit:bigTex('CRITICAL!',['#fff6a8','#ffc21a','#ff3b1a'],'#3a0606'),
+ dim:bigTex('DIMENSION SLASH!',['#f4fbff','#8fd6ff','#8a5cff'],'#150a3a')};
+var critTag=new THREE.Sprite(new THREE.SpriteMaterial({map:bigTexs.crit,transparent:true,depthTest:false,opacity:0}));
 critTag.visible=false;critTag.renderOrder=21;scene.add(critTag);var critAge=9,critAt=new THREE.Vector3();
+/* slam one of the big texts onto the screen at (x,y) */
+function bigShow(name,x,y){critTag.material.map=bigTexs[name];critAt.set(x,y,1.2);critAge=0;critTag.visible=true}
 
 /* outline of a shallow cut: a thin sliver, pointed at both ends */
 function cutLens(g,l,w){g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(0,w*2,l,0);g.quadraticCurveTo(0,-w*2,-l,0)}
@@ -128,18 +137,45 @@ function sliceCrumbs(n,spread,pick){
   c.w.set(biteRnd(-9,9),biteRnd(-9,9),biteRnd(-9,9))});
 }
 
-/* Take a slice. who is the name to show (may be empty). crit true or false forces a critical
-   or an ordinary slice; left out, the "Critical chance" setting decides. */
-function slice(who,crit){
- if(crit!==true&&crit!==false)crit=Math.random()*100<v('sliceCrit');
+/* Take a slice. who is the name to show (may be empty). kind 'cut', 'crit' or 'dim' forces an
+   ordinary slice, a critical one or a Dimension Slash; left out, the chance settings decide. */
+function slice(who,kind){
+ if(kind===true)kind='crit';else if(kind===false)kind='cut';
+ if(!kind){var r=Math.random()*100,d=v('dimPct');kind=r<d?'dim':r<d+v('critPct')?'crit':'cut'}
+ /* one Dimension Slash at a time */
+ if(kind==='dim'&&dim)kind='crit';
  head.updateMatrixWorld();
- if(crit)sliceOff(who);else sliceCut(who);
- sliceSound(crit);
+ if(kind==='dim'){dimStart(who);return}
+ if(kind==='crit')sliceOff(who);else sliceCut(who);
+ sliceSound(kind==='crit');
 }
 
-/* an ordinary slice: a shallow cut */
-function sliceCut(who){
- var a,y,ph,cs,sn,rc,l=biteRnd(.24,.38),tries=0,ok=false,ey=v('eyeY'),my=v('mouthY');
+/* Dimension Slash, in time with sounds/dimension-slash.mp3. The times are seconds from the start
+   of the sound: three opening slashes, a flurry of quick cuts, then the top and the bottom end
+   are cut off on its two last blows. */
+var DIM_CUTS=[.1,.62,1.03],DIM_OFF=[3.36,3.5],dim=null;
+(function(){for(var t=1.68;t<3.06;t+=.085)DIM_CUTS.push(t)})();
+function dimStart(who){
+ dim={t:0,i:0,j:0,a:null};
+ var vol=v('sliceVol');
+ if(vol>0)try{dim.a=dimSnd.cloneNode();dim.a.volume=Math.min(1,vol);var p=dim.a.play();
+  if(p&&p.catch)p.catch(function(){setStatus('Slice sound was blocked. Click once inside this window, or start it with launch-cucumber.bat.')})}catch(e){}
+ bigShow('dim',0,1.1);
+ if(who&&v('biteName')){biteP.copy(head.position);biteP.y-=.2;biteN.set(0,0,1);biteTagShow(who+' unleashed a Dimension Slash!')}
+}
+function dimUpdate(dt){
+ /* follow the sound itself while it plays, so the cuts stay on the beat; without sound, follow the clock */
+ dim.t=dim.a&&!dim.a.paused&&!dim.a.ended?Math.max(dim.t,dim.a.currentTime):dim.t+dt;
+ head.updateMatrixWorld();
+ while(dim.i<DIM_CUTS.length&&dim.t>=DIM_CUTS[dim.i]){sliceCut('',dim.i<3?1:2);dim.i++}
+ while(dim.j<2&&dim.t>=DIM_OFF[dim.j]){sliceOff('',dim.j?'bot':'top',true);dim.j++}
+ if(dim.j>=2)dim=null;
+}
+
+/* an ordinary slice: a shallow cut. flurry is set for the cuts of a Dimension Slash, which show
+   no name: 1 for its big opening slashes, 2 for its quick cuts. */
+function sliceCut(who,flurry){
+ var a,y,ph,cs,sn,rc,l=flurry===1?biteRnd(.38,.46):biteRnd(.24,.38),tries=0,ok=false,ey=v('eyeY'),my=v('mouthY');
  /* a random slanted line the viewer can see. Its middle and both ends stay clear of the eyes,
     the mouth and any end that is cut off; it also avoids earlier cuts and bites while there is room. */
  while(!ok&&tries++<80){
@@ -153,34 +189,39 @@ function sliceCut(who){
  }
  var c={a:(a+TAU)%TAU,y:y,ph:ph,cs:cs,sn:sn,l:l,w:biteRnd(.03,.042),wg:.065,rc:rc,depth:.05,k:0,age:0,leak:0};
  cuts.push(c);
- var live=cuts.filter(function(q){return!q.heal});if(live.length>SLICE_MAX)live[0].heal=true;
+ var live=cuts.filter(function(q){return!q.heal});if(!flurry&&live.length>SLICE_MAX)live[0].heal=true;
  /* the blade sweeps along the cut, in either direction */
  var dir=Math.random()<.5?1:-1;
  biteWorld(a-dir*l*cs/rc,y-dir*l*sn);var p=biteP.clone();
  biteWorld(a+dir*l*cs/rc,y+dir*l*sn);var q=biteP.clone();
- sliceFlash(p,q,2.9,.2,.34);
+ if(flurry===1)sliceFlash(p,q,4.6,.3,.42);else if(flurry)sliceFlash(p,q,2.7,.17,.22);else sliceFlash(p,q,2.9,.2,.34);
  biteWorld(a,y);q.sub(p).normalize();
  var pick=isPickle(),i;
  sliceCrumbs(5,l*.6,pick);
  /* a cut pickle sprays juice the way the blade went */
  if(pick)for(i=0;i<9;i++){var u=biteRnd(-.9,.9)*l,d=dripSpawn(a+u*cs/rc,y+u*sn,biteRnd(.02,.12),0);
   if(d)d.kick.copy(biteN).multiplyScalar(biteRnd(.8,2.2)).addScaledVector(q,biteRnd(.4,2.6)).add(sliceV.set(biteRnd(-.5,.5),biteRnd(-.2,1.4),biteRnd(-.5,.5)))}
- biteKick=.6;biteSide=Math.sin(a)>=0?1:-1;S.roll.v+=biteSide*2.2;S.pitch.v+=.8;
- if(v('biteName'))biteTagShow(who?who+' took a slice!':'SLICE!');
+ biteSide=Math.sin(a)>=0?1:-1;
+ if(flurry===2){biteKick=Math.max(biteKick,.4);S.roll.v+=biteSide*1.2;return}
+ biteKick=.6;S.roll.v+=biteSide*2.2;S.pitch.v+=.8;
+ if(!flurry&&v('biteName'))biteTagShow(who?who+' took a slice!':'SLICE!');
 }
 
-/* a critical slice: straight through, and the end past the cut falls off */
-function sliceOff(who){
+/* a critical slice: straight through, and the end past the cut falls off. A Dimension Slash
+   names the end ('top' or 'bot') and is quiet: no "CRITICAL!" and no name. */
+function sliceOff(who,end,quiet){
  var ey=v('eyeY'),my=v('mouthY'),free={top:ey+.7<1.42&&!v('hat'),bot:true},i,n=vTh.length;
  /* the birthday hat sits on the top end, so that end stays on while the hat is worn */
  severs.forEach(function(e){if(!e.heal)free[e.top?'top':'bot']=false});
  /* above the eyes or below the mouth, whichever end is still on; mostly the bottom */
  var top=free.top&&(free.bot?Math.random()<.35:true);
+ /* a Dimension Slash takes the top end even under the birthday hat, which comes off until the end grows back */
+ if(end){top=end==='top';if(top&&ey+.7>=1.42)return}
  /* an end that is already off is put back first, so there is something to cut */
  for(i=severs.length-1;i>=0;i--)if(severs[i].top===top)severRemove(i);
  var P=sliceEnds[top?'top':'bot'],pick=isPickle();
  var e={top:top,y:top?biteRnd(ey+.7,1.42):biteRnd(-1.3,Math.min(-.7,my-.95)),m:biteRnd(.12,.3)*(Math.random()<.5?1:-1),
-  mz:biteRnd(.4,.5)*(top?-1:1),k:1,age:0,leak:0,cy:0,rim:new Float32Array((SEG+1)*3),ry:new Float32Array(SEG+1)};
+  mz:biteRnd(.4,.5)*(top?-1:1),hatOff:!!end&&top,k:1,age:0,leak:0,cy:0,rim:new Float32Array((SEG+1)*3),ry:new Float32Array(SEG+1)};
  severRim(e);
 
  /* the loose piece: the skin past the cut as it is right now, dents and swing included */
@@ -222,7 +263,8 @@ function sliceOff(who){
    .addScaledVector(q,biteRnd(0,2.6)).add(sliceV.set(0,top?biteRnd(.4,2.6):biteRnd(-.6,1.6),0))}
  biteKick=1.4;biteSide=q.x>=0?-1:1;S.roll.v+=biteSide*3.5;S.pitch.v+=2;
  /* "CRITICAL!" above the cut, the name under it */
- critAt.set(Math.max(-.7,Math.min(.7,biteP.x)),Math.max(-.9,Math.min(1.5,biteP.y+1)),1.2);critAge=0;critTag.visible=true;
+ if(quiet)return;
+ bigShow('crit',Math.max(-.7,Math.min(.7,biteP.x)),Math.max(-.9,Math.min(1.5,biteP.y+1)));
  if(who&&v('biteName')){biteP.y=Math.min(biteP.y,.5)-.45;biteTagShow(who+' landed a critical slice!')}
 }
 
@@ -237,6 +279,7 @@ function severLeak(e){
 /* runs every frame, before bitesUpdate (which reshapes and repaints the skin for both) */
 function slicesUpdate(dt,pickle){
  var i,last=v('biteLast');
+ if(dim)dimUpdate(dt);
  for(i=cuts.length-1;i>=0;i--){
   var c=cuts[i],k0=c.k;c.age+=dt;
   if(!c.heal&&c.age>last)c.heal=true;
@@ -253,7 +296,7 @@ function slicesUpdate(dt,pickle){
   var e=severs[i];e.age+=dt;
   /* growing back: the stump lengthens until the end is whole again */
   /* a top end that is off grows back at once when the birthday hat is put on, so the hat has somewhere to sit */
-  if(!e.heal&&(e.age>last||(e.top&&v('hat')))){e.heal=true;woundPaint=true}
+  if(!e.heal&&(e.age>last||(e.top&&!e.hatOff&&v('hat')))){e.heal=true;woundPaint=true}
   if(e.heal){e.k=Math.max(0,e.k-dt/2.6);woundMoved=true}
   if(pickle&&e.k>.25){
    e.leak+=dt*(e.top?.6:1)*(3+16*Math.exp(-e.age/2.2))*e.k;
@@ -288,4 +331,5 @@ function slicesAfter(pickle){
  severs.forEach(function(e){var m=sliceEnds[e.top?'top':'bot'].cap;m.material=capMats[pickle?'pickle':'cucumber'];m.visible=true;capSet(m,e)});
 }
 $('sliceTest').onclick=function(){slice('')};
-$('critTest').onclick=function(){slice('',true)};
+$('critTest').onclick=function(){slice('','crit')};
+$('dimTest').onclick=function(){slice('','dim')};
