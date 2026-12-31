@@ -10,6 +10,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - **Bites from Twitch chat**: with [Streamer.bot](https://streamer.bot/), a viewer redeeming a channel point reward takes a bite out of the avatar at a random spot. Crumbs fly, it flinches, and a bitten pickle leaks juice. Bites grow back.
 - **Pickle Mode from Twitch chat**: another reward turns the avatar into the pickle for 2 minutes, then it turns back.
 - The pickle makes wet slap sounds when its bottom half swings.
+- A **birthday hat** you can switch on and off, for the cucumber and the pickle. Press **T**.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -21,6 +22,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 3. Look straight at the camera and click **Recenter** in the settings panel.
 4. Press **H** to show or hide the settings panel.
 5. Press **P** to switch between the cucumber and the pickle. The choice is remembered. Like **H**, the key only works while the cucumber window is the active window.
+6. Press **T** to put the birthday hat on or take it off. This is remembered too.
 
 ### Launch it as a bare window (recommended for OBS)
 
@@ -97,7 +99,7 @@ Whenever the pickle is showing, its springy bottom half makes a wet slap each ti
 
 ## Settings panel
 
-The panel starts with the status line, **Recenter** and the **Avatar** switch, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
+The panel starts with the status line, **Recenter**, the **Avatar** switch and the **Birthday hat** checkbox, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
 
 | Section | What it does |
 | --- | --- |
@@ -136,6 +138,7 @@ js/bites.js         Bites: dented skin, painted flesh, crumbs, juice leak
 js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
 js/picklemode.js    Timed Pickle Mode and the pickle's swing sounds
+js/hat.js           Birthday hat
 js/streamerbot.js   Listens to Streamer.bot and triggers bites and Pickle Mode
 sounds/chomp.mp3    Sound played when a bite is taken
 sounds/plaps/       Wet slap sounds for the swinging pickle
@@ -167,3 +170,9 @@ The scripts are plain classic scripts that share one global scope, so **the load
 ## License
 
 No license has been chosen yet. Until one is added, others can't legally reuse the code. Pick one when you create the repository on GitHub (MIT is a common permissive choice).
+
+## Birthday hat
+
+Tick **Birthday hat** in the panel, or press **T**, to put a party hat on the avatar. It is a striped paper cone with a gold rim and a pom-pom, and it works the same on the cucumber and the pickle. It pops on with a bounce and swings a little behind the head when you move or when a bite makes the avatar flinch.
+
+While the hat is on, the camera zooms out about 10% so the tip stays inside the window. If you have sized your OBS source to the avatar, you may want to adjust it, or raise **Cucumber size** a touch to compensate. The choice is saved, so the hat stays on at the next launch until you switch it off.

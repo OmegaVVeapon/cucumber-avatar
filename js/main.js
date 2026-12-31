@@ -36,13 +36,14 @@ function loop(){
  bitesUpdate(dt,pickle);
  if(asleep)drawSleep(t);
  zzz(t,sa);
- camera.position.z=v('size');
+ camera.position.z=v('size')*(1+.1*hatCam);camera.position.y=.2+.12*hatCam;
  setPos(eyeL,-v('eyeX'),v('eyeY'));setPos(eyeR,v('eyeX'),v('eyeY'));setPos(mouthP,0,v('mouthY'));
  eyeL.mesh.scale.set(v('eyeS'),v('eyeS'),1);eyeR.mesh.scale.set(v('eyeS'),v('eyeS'),1);
  mouthP.mesh.scale.set(v('mouthS'),v('mouthS'),1);
  var Z=45,D=6-v('bounce')*4.8,K=1.4,cl=function(x){return Math.max(-.6,Math.min(.6,x*K))};
  deform(cl(sp(S.yaw,yaw,dt,Z,D)-yaw),cl(sp(S.pitch,pitch,dt,Z,D)-pitch),cl(sp(S.roll,roll,dt,Z,D)-roll));
  pickleModeUpdate();
+ hatUpdate(dt);
  renderer.render(scene,camera);
 }
 loop();
