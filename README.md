@@ -72,7 +72,7 @@ Set it up once in Streamer.bot:
 4. **Connect them.** Select the action, right-click in the **Triggers** pane, and add the Twitch channel reward trigger (**Reward Redemption**). Choose the `Crybos bite` reward in it.
 5. **Try it.** Right-click the trigger and choose **Test Trigger**. The avatar should lose a chunk.
 
-In the avatar's settings panel (press **H**), the **Streamer.bot** section shows whether it is connected to Streamer.bot. It keeps trying every few seconds, so the order you start things in does not matter.
+In the avatar's settings panel (press **H**), the **Chat redeems** section shows whether it is connected to Streamer.bot (the connection details are under its **Connection** heading, and a dot beside the section name shows the state even while it is closed). It keeps trying every few seconds, so the order you start things in does not matter.
 
 - You can add other triggers to the same action, such as a chat command, and add your own sub-actions to it, such as a sound or a chat message.
 - To use a different name, change **Action or reward name** in the panel to match.
@@ -97,16 +97,17 @@ Whenever the pickle is showing, its springy bottom half makes a wet slap each ti
 
 ## Settings panel
 
+The panel starts with the status line, **Recenter** and the **Avatar** switch, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
+
 | Section | What it does |
 | --- | --- |
 | **Movement** | Head strength, smoothing, how bouncy the bottom half is, and cucumber size. |
-| **Eyes and mouth** | Patch size, edge softness, brightness, mouth color, how much margin to keep around the eye and lip outlines, eye zoom, and where the eyes and mouth sit on the cucumber. |
+| **Eyes** | Eye size, how much margin to keep around the eye outline, eye zoom, shifting the crop up or down, and brightness. |
+| **Mouth** | Mouth size, how much margin to keep around the lip outline, brightness, and color saturation. |
+| **Face layout** | Where the eyes and mouth sit on the cucumber (eye spacing, eye height, mouth height) and how soft the patch edges are. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
-| **Streamer.bot** | Connection to Streamer.bot: on/off, address, password. |
-| **Bites** | Action or reward name, how long a bite takes to grow back, whether to show who took the bite, the bite sound volume, and a **Take a bite** test button. |
-| **Pickle Mode** | Action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the pickle swing sound volume. |
-| **Avatar** | Cucumber or pickle (same as pressing **P**). |
-| **Setup** | Mirror mode, reverse turn/nod/tilt, background color, and **Recenter**. |
+| **Chat redeems** | **Bites**: action or reward name, how long a bite takes to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
+| **Setup** | Camera, mirror mode, reverse turn/nod/tilt, and background color. |
 
 Slider values are saved in the browser's local storage for that window or profile.
 
@@ -127,6 +128,7 @@ launch-cucumber.bat Windows launcher (bare Chrome window with the right flags)
 index.html          Page markup and the settings panel
 css/style.css       Styling
 js/settings.js      Saved settings, panel toggle, background
+js/panel.js         Settings panel: collapsible sections, reset buttons, connection dot
 js/cucumber.js      Three.js scene, procedural skin and shape, springy bottom half
 js/patches.js       Eye and mouth patches, sleeping face, Zzz
 js/drips.js         Vinegar drips for the pickle
